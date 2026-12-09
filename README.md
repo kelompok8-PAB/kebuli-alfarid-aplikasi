@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Kebuli Alfarid Management System
 
 Kebuli Alfarid Management is an integrated course project consisting of an Android Mobile Application and a Laravel REST API Backend designed for managing restaurant inventory, production, sales (POS), finance, and reporting for Kebuli Alfarid.
@@ -37,3 +38,9 @@ Kebuli Alfarid Management is an integrated course project consisting of an Andro
 1. Open project root (`C:/Users/Lenovo/AndroidStudioProjects/KebuliAlfaridAplikasi`) in Android Studio.
 2. Sync project with Gradle files.
 3. Run the app on an Android Emulator or physical device (`http://10.0.2.2:8000/api/` points to localhost backend).
+=======
+# Welcome to your organization's demo respository
+This code repository (or "repo") is designed to demonstrate the best GitHub has to offer with the least amount of noise.
+
+The repo includes an `index.html` file (so it can render a web page), two GitHub Actions workflows, and a CSS stylesheet dependency.
+>>>>>>> 75d24b77d04d6f7b37955bbdb79b2af8b4357e6b
