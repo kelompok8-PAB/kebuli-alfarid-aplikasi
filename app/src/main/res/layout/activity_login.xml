@@ -41,10 +41,10 @@
         android:layout_marginBottom="16dp" />
 
     <TextView
-        android:id="@+id/tvToRegister"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Don't have an account? Register"
-        android:textColor="@color/primary" />
+        android:text="Akun dibuat oleh Super Admin"
+        android:textColor="@color/secondary"
+        android:textSize="12sp" />
 
 </LinearLayout>

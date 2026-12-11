@@ -12,8 +12,15 @@ class Pengeluaran extends Model
     protected $table = 'pengeluarans';
 
     protected $fillable = [
+        'user_id',
+        'kategori',
         'keterangan',
         'jumlah',
         'tanggal',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

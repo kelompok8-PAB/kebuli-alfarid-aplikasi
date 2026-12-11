@@ -7,23 +7,56 @@ import retrofit2.http.*
 interface ApiService {
 
     @POST("auth/login")
-    suspend fun login(@Body request: Map<String, String>): Response<ApiResponse<Map<String, Any>>>
+    suspend fun login(@Body request: Map<String, String>): Response<JsonObjectResponse>
 
-    @POST("auth/register")
-    suspend fun register(@Body request: Map<String, String>): Response<ApiResponse<User>>
+    @POST("auth/logout")
+    suspend fun logout(): Response<ApiResponse<Any>>
+
+    @GET("user/profile")
+    suspend fun getProfile(): Response<ApiResponse<User>>
+
+    @PUT("user/profile")
+    suspend fun updateProfile(@Body request: Map<String, String>): Response<ApiResponse<User>>
+
+    @GET("transaksi")
+    suspend fun getTransaksi(@Query("tipe_penjualan") tipe: String? = null): Response<ApiResponse<List<Transaksi>>>
+
+    @POST("transaksi")
+    suspend fun addTransaksi(@Body transaksi: Map<String, Any>): Response<ApiResponse<Transaksi>>
+
+    @GET("pengeluaran")
+    suspend fun getPengeluaran(): Response<ApiResponse<List<Pengeluaran>>>
+
+    @POST("pengeluaran")
+    suspend fun addPengeluaran(@Body pengeluaran: Map<String, Any>): Response<ApiResponse<Pengeluaran>>
+
+    @DELETE("pengeluaran/{id}")
+    suspend fun deletePengeluaran(@Path("id") id: Long): Response<ApiResponse<Any>>
+
+    @GET("pemasukan")
+    suspend fun getPemasukan(): Response<ApiResponse<List<Map<String, Any>>>>
+
+    @POST("pemasukan")
+    suspend fun addPemasukan(@Body pemasukan: Map<String, Any>): Response<ApiResponse<Map<String, Any>>>
+
+    @GET("laporan/keuangan")
+    suspend fun getLaporanKeuangan(@Query("start_date") start: String?, @Query("end_date") end: String?): Response<ApiResponse<Map<String, Any>>>
 
     @GET("bahan-baku")
     suspend fun getBahanBaku(): Response<ApiResponse<List<BahanBaku>>>
 
-    @POST("bahan-baku")
-    suspend fun addBahanBaku(@Body bahanBaku: BahanBaku): Response<ApiResponse<BahanBaku>>
-
     @GET("menu")
     suspend fun getMenu(): Response<ApiResponse<List<Menu>>>
-
-    @GET("transaksi")
-    suspend fun getTransaksi(): Response<ApiResponse<List<Transaksi>>>
-
-    @POST("transaksi")
-    suspend fun addTransaksi(@Body transaksi: Transaksi): Response<ApiResponse<Transaksi>>
 }
+
+// Helper data class for login response parsing if structure differs
+data class JsonObjectResponse(
+    val success: Boolean,
+    val message: String,
+    val data: LoginData?
+)
+
+data class LoginData(
+    val user: User,
+    val token: String
+)

@@ -1,9 +1,13 @@
 package com.kebulalfarid.management.data.model
 
+import com.google.gson.annotations.SerializedName
+
 data class Transaksi(
-    val id: Int,
-    val totalHarga: Double,
-    val metodePembayaran: String,
+    val id: Long,
+    @SerializedName("tipe_penjualan") val tipePenjualan: String,
+    @SerializedName("total_harga") val totalHarga: Double,
+    @SerializedName("metode_pembayaran") val metodePembayaran: String,
+    val status: String,
     val tanggal: String,
-    val detail: List<DetailTransaksi>?
+    val details: List<DetailTransaksi>?
 )

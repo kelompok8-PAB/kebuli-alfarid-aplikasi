@@ -3,6 +3,14 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Base URL API Laravel (php artisan serve, port 8000).
+// Default = IP LAN PC ini untuk HP fisik yang satu Wi-Fi.
+// Untuk Android Emulator override dari terminal/Android Studio Gradle args:
+//   -PAPI_BASE_URL=http://10.0.2.2:8000/api/
+// (10.0.2.2 adalah alamat host PC dari dalam emulator; jangan dipakai di HP fisik.)
+val apiBaseUrl = providers.gradleProperty("API_BASE_URL").orNull
+    ?: "http://10.50.238.109:8000/api/"
+
 android {
     namespace = "com.kebulalfarid.management"
     compileSdk = 37
@@ -13,6 +21,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -33,6 +42,7 @@ android {
     buildFeatures {
         compose = true
         viewBinding = true
+        buildConfig = true
     }
 }
 
