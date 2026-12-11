@@ -11,7 +11,7 @@ return new class extends Migration {
             $table->string('name');
             $table->string('email')->unique();
             $table->string('password');
-            $table->string('role')->default('kasir');
+            $table->enum('role', ['super_admin', 'owner', 'staff_keuangan', 'staff_produksi'])->default('staff_keuangan');
             $table->timestamps();
         });
     }

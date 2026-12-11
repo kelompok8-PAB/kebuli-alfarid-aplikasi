@@ -12,10 +12,18 @@ class Transaksi extends Model
     protected $table = 'transaksis';
 
     protected $fillable = [
+        'user_id',
+        'tipe_penjualan',
         'total_harga',
         'metode_pembayaran',
+        'status',
         'tanggal',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function details()
     {

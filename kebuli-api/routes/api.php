@@ -18,10 +18,10 @@ use App\Http\Controllers\Api\UserController;
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login']);
     Route::post('register', [AuthController::class, 'register']);
-    Route::post('logout', [AuthController::class, 'logout']);
 });
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('auth/logout', [AuthController::class, 'logout']);
     Route::get('dashboard', [DashboardController::class, 'index']);
 
     Route::apiResource('bahan-baku', BahanBakuController::class);
@@ -30,7 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('resep', ResepController::class)->only(['index', 'store', 'destroy']);
     Route::apiResource('produksi', ProduksiController::class)->only(['index', 'store']);
     Route::apiResource('transaksi', TransaksiController::class)->only(['index', 'store', 'show']);
-    Route::apiResource('pemasukan', PemasukanController::class)->only(['index', 'store']);
+    Route::apiResource('pemasukan', PemasukanController::class)->only(['index', 'store', 'destroy']);
     Route::apiResource('pengeluaran', PengeluaranController::class)->only(['index', 'store', 'destroy']);
 
     Route::get('laporan/keuangan', [LaporanController::class, 'keuangan']);
@@ -38,4 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('user/profile', [UserController::class, 'profile']);
     Route::put('user/profile', [UserController::class, 'updateProfile']);
+
+    // Super Admin user management
+    Route::apiResource('users', UserController::class)->except(['show', 'create', 'edit']);
 });
