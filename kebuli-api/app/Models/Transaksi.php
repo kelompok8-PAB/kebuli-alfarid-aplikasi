@@ -14,9 +14,11 @@ class Transaksi extends Model
     protected $fillable = [
         'user_id',
         'tipe_penjualan',
+        'channel',
         'total_harga',
         'metode_pembayaran',
         'status',
+        'catatan',
         'tanggal',
     ];
 

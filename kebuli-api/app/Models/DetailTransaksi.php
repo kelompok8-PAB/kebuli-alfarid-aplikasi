@@ -17,4 +17,14 @@ class DetailTransaksi extends Model
         'jumlah',
         'subtotal',
     ];
+
+    public function menu()
+    {
+        return $this->belongsTo(Menu::class);
+    }
+
+    public function transaksi()
+    {
+        return $this->belongsTo(Transaksi::class);
+    }
 }

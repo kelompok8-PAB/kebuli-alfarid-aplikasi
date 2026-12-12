@@ -36,9 +36,4 @@ class User extends Authenticatable
     {
         return $this->hasMany(Pengeluaran::class);
     }
-
-    public function pemasukanLains()
-    {
-        return $this->hasMany(PemasukanLain::class);
-    }
 }

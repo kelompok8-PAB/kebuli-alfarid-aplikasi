@@ -17,6 +17,7 @@ class Pengeluaran extends Model
         'keterangan',
         'jumlah',
         'tanggal',
+        'bukti_path',
     ];
 
     public function user()
