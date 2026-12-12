@@ -10,8 +10,8 @@ use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\ResepController;
 use App\Http\Controllers\Api\ProduksiController;
 use App\Http\Controllers\Api\TransaksiController;
-use App\Http\Controllers\Api\PemasukanController;
 use App\Http\Controllers\Api\PengeluaranController;
+use App\Http\Controllers\Api\UploadController;
 use App\Http\Controllers\Api\LaporanController;
 use App\Http\Controllers\Api\UserController;
 
@@ -30,8 +30,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('resep', ResepController::class)->only(['index', 'store', 'destroy']);
     Route::apiResource('produksi', ProduksiController::class)->only(['index', 'store']);
     Route::apiResource('transaksi', TransaksiController::class)->only(['index', 'store', 'show']);
-    Route::apiResource('pemasukan', PemasukanController::class)->only(['index', 'store', 'destroy']);
     Route::apiResource('pengeluaran', PengeluaranController::class)->only(['index', 'store', 'destroy']);
+
+    Route::post('upload/image', [UploadController::class, 'image']);
 
     Route::get('laporan/keuangan', [LaporanController::class, 'keuangan']);
     Route::get('laporan/operasional', [LaporanController::class, 'operasional']);

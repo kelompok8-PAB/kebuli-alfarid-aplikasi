@@ -9,12 +9,28 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
-    // Index users for Super Admin management
-    public function index()
+    // Index users for Super Admin management with search & filter
+    public function index(Request $request)
     {
+        $query = User::query();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
+
+        $users = $query->orderBy('created_at', 'desc')->get();
+
         return response()->json([
             'success' => true,
-            'data' => User::all()
+            'data' => $users
         ]);
     }
 
@@ -78,6 +94,12 @@ class UserController extends Controller
         if (! $user) {
             return response()->json(['success' => false, 'message' => 'User tidak ditemukan'], 404);
         }
+
+        // Prevent self deletion
+        if (auth()->id() == $id) {
+            return response()->json(['success' => false, 'message' => 'Tidak dapat menghapus akun sendiri'], 422);
+        }
+
         $user->delete();
 
         return response()->json([

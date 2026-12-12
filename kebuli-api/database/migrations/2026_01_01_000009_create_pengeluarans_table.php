@@ -9,10 +9,11 @@ return new class extends Migration {
         Schema::create('pengeluarans', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('set null');
-            $table->string('kategori'); // e.g., Bahan Baku, Operasional, Gaji, dll.
+            $table->string('kategori'); // Bahan Baku, Operasional, Gaji Staff, Lain-lain
             $table->string('keterangan');
             $table->decimal('jumlah', 12, 2);
             $table->date('tanggal');
+            $table->string('bukti_path')->nullable(); // path to uploaded receipt image
             $table->timestamps();
         });
     }
