@@ -55,7 +55,13 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun navigateToDashboard() {
-        val intent = Intent(this, DashboardActivity::class.java)
+        val role = sessionManager.fetchUserRole()
+        val target = if (role == "owner") {
+            com.kebulalfarid.management.ui.owner.OwnerMainActivity::class.java
+        } else {
+            DashboardActivity::class.java
+        }
+        val intent = Intent(this, target)
         startActivity(intent)
         finish()
     }
