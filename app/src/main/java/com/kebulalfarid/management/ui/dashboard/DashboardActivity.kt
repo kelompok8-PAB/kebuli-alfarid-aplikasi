@@ -28,6 +28,11 @@ class DashboardActivity : AppCompatActivity() {
 
         sessionManager = SessionManager(this)
         val role = sessionManager.fetchUserRole() ?: "staff_keuangan"
+        if (role == "owner") {
+            startActivity(Intent(this, com.kebulalfarid.management.ui.owner.OwnerMainActivity::class.java))
+            finish()
+            return
+        }
         val userName = sessionManager.fetchUserName() ?: "User"
 
         val menuItems = getMenuItemsForRole(role)

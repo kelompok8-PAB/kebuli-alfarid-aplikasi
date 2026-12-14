@@ -18,4 +18,9 @@ class MutasiStok extends Model
         'keterangan',
         'tanggal',
     ];
+
+    public function bahanBaku()
+    {
+        return $this->belongsTo(BahanBaku::class);
+    }
 }

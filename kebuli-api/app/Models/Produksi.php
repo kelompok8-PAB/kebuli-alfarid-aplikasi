@@ -16,4 +16,9 @@ class Produksi extends Model
         'jumlah_produksi',
         'tanggal',
     ];
+
+    public function menu()
+    {
+        return $this->belongsTo(Menu::class);
+    }
 }
