@@ -47,6 +47,24 @@ interface ApiService {
 
     @GET("menu")
     suspend fun getMenu(): Response<ApiResponse<List<Menu>>>
+
+    @GET("users")
+    suspend fun getUsers(
+        @Query("search") search: String? = null,
+        @Query("role") role: String? = null
+    ): Response<ApiResponse<List<User>>>
+
+    @POST("users")
+    suspend fun createUser(@Body request: Map<String, String>): Response<ApiResponse<User>>
+
+    @PUT("users/{id}")
+    suspend fun updateUser(
+        @Path("id") id: Long,
+        @Body request: Map<String, String>
+    ): Response<ApiResponse<User>>
+
+    @DELETE("users/{id}")
+    suspend fun deleteUser(@Path("id") id: Long): Response<ApiResponse<Any>>
 }
 
 // Helper data class for login response parsing if structure differs

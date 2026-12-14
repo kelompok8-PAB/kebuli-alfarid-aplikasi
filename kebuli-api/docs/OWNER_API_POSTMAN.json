@@ -1,0 +1,212 @@
+{
+  "info": {
+    "name": "Kebuli Alfarid - Role Owner REST API",
+    "description": "Dokumentasi lengkap endpoint Role Owner (Read-Only Reporting, Filter Periode, dan Export Excel/CSV).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "owner_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login Owner",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"owner@kebuli.com\",\"password\":\"password123\"}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{base_url}}/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Logout Owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/auth/logout"
+      }
+    },
+    {
+      "name": "Dashboard - Full Summary",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/dashboard?filter_type=month&month=2026-12"
+      }
+    },
+    {
+      "name": "Dashboard - Sales Chart",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/dashboard/sales-chart?filter_type=month&month=2026-12"
+      }
+    },
+    {
+      "name": "Dashboard - Finance Summary",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/dashboard/finance-summary?filter_type=month&month=2026-12"
+      }
+    },
+    {
+      "name": "Dashboard - Recent Activities",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/dashboard/recent-activities?filter_type=month&month=2026-12"
+      }
+    },
+    {
+      "name": "Produksi - Summary & History",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/production?filter_type=month&month=2026-12&search="
+      }
+    },
+    {
+      "name": "Persediaan - Daftar Bahan Baku",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/inventory?search="
+      }
+    },
+    {
+      "name": "Persediaan - Mutasi Stok Masuk & Keluar",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/inventory/movements?filter_type=month&month=2026-12"
+      }
+    },
+    {
+      "name": "Persediaan - Stok Minimum",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/inventory/minimum-stock"
+      }
+    },
+    {
+      "name": "Penjualan - Summary Online & Offline",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/sales/summary?filter_type=month&month=2026-12"
+      }
+    },
+    {
+      "name": "Penjualan - Riwayat Transaksi",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/sales/transactions?filter_type=month&month=2026-12&search="
+      }
+    },
+    {
+      "name": "Penjualan - Rincian Menu Terjual",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/sales/products?filter_type=month&month=2026-12&search="
+      }
+    },
+    {
+      "name": "Keuangan - Summary",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/finance/summary?filter_type=month&month=2026-12"
+      }
+    },
+    {
+      "name": "Keuangan - Daftar Pemasukan",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/finance/income?filter_type=month&month=2026-12"
+      }
+    },
+    {
+      "name": "Keuangan - Daftar Pengeluaran",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/finance/expenses?filter_type=month&month=2026-12"
+      }
+    },
+    {
+      "name": "Profil Owner (Read-Only)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/profile"
+      }
+    },
+    {
+      "name": "Export Laporan (Excel .xlsx / CSV .csv)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{owner_token}}" }
+        ],
+        "url": "{{base_url}}/owner/export/keuangan?format=xlsx&filter_type=month&month=2026-12"
+      }
+    }
+  ]
+}
