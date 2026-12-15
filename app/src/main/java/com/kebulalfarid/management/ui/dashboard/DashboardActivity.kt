@@ -9,11 +9,14 @@ import com.kebulalfarid.management.databinding.ActivityDashboardBinding
 import com.kebulalfarid.management.ui.auth.LoginActivity
 import com.kebulalfarid.management.ui.bahanbaku.BahanBakuActivity
 import com.kebulalfarid.management.ui.laporan.LaporanActivity
+import com.kebulalfarid.management.ui.menu.MenuActivity
 import com.kebulalfarid.management.ui.pemasukan.PemasukanActivity
 import com.kebulalfarid.management.ui.pengeluaran.PengeluaranActivity
 import com.kebulalfarid.management.ui.penjualan.PenjualanActivity
+import com.kebulalfarid.management.ui.produksi.DashboardProduksiActivity
 import com.kebulalfarid.management.ui.produksi.ProduksiActivity
 import com.kebulalfarid.management.ui.profile.ProfileActivity
+import com.kebulalfarid.management.ui.stok.MutasiStokActivity
 import com.kebulalfarid.management.ui.stok.StokActivity
 import com.kebulalfarid.management.utils.SessionManager
 
@@ -71,9 +74,12 @@ class DashboardActivity : AppCompatActivity() {
                 list.add(Pair("Laporan Keuangan", { startActivity(Intent(this, LaporanActivity::class.java)) }))
             }
             "staff_produksi" -> {
+                list.add(Pair("Dashboard Produksi", { startActivity(Intent(this, DashboardProduksiActivity::class.java)) }))
                 list.add(Pair("Bahan Baku", { startActivity(Intent(this, BahanBakuActivity::class.java)) }))
                 list.add(Pair("Manajemen Stok", { startActivity(Intent(this, StokActivity::class.java)) }))
-                list.add(Pair("Produksi", { startActivity(Intent(this, ProduksiActivity::class.java)) }))
+                list.add(Pair("Mutasi Stok (Masuk/Keluar)", { startActivity(Intent(this, MutasiStokActivity::class.java)) }))
+                list.add(Pair("Manajemen Menu", { startActivity(Intent(this, MenuActivity::class.java)) }))
+                list.add(Pair("Pencatatan Produksi", { startActivity(Intent(this, ProduksiActivity::class.java)) }))
             }
         }
 

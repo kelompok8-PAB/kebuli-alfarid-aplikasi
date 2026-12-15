@@ -65,6 +65,42 @@ interface ApiService {
 
     @DELETE("users/{id}")
     suspend fun deleteUser(@Path("id") id: Long): Response<ApiResponse<Any>>
+
+    @GET("bahan-baku/{id}")
+    suspend fun getBahanBakuById(@Path("id") id: Long): Response<ApiResponse<BahanBaku>>
+
+    @POST("bahan-baku")
+    suspend fun addBahanBaku(@Body request: Map<String, Any>): Response<ApiResponse<BahanBaku>>
+
+    @PUT("bahan-baku/{id}")
+    suspend fun updateBahanBaku(@Path("id") id: Long, @Body request: Map<String, Any>): Response<ApiResponse<BahanBaku>>
+
+    @DELETE("bahan-baku/{id}")
+    suspend fun deleteBahanBaku(@Path("id") id: Long): Response<ApiResponse<Any>>
+
+    @GET("mutasi-stok")
+    suspend fun getMutasiStok(): Response<ApiResponse<List<MutasiStok>>>
+
+    @POST("mutasi-stok")
+    suspend fun addMutasiStok(@Body request: Map<String, Any>): Response<ApiResponse<MutasiStok>>
+
+    @POST("menu")
+    suspend fun addMenu(@Body request: Map<String, Any>): Response<ApiResponse<Menu>>
+
+    @PUT("menu/{id}")
+    suspend fun updateMenu(@Path("id") id: Long, @Body request: Map<String, Any>): Response<ApiResponse<Menu>>
+
+    @DELETE("menu/{id}")
+    suspend fun deleteMenu(@Path("id") id: Long): Response<ApiResponse<Any>>
+
+    @GET("produksi")
+    suspend fun getProduksi(): Response<ApiResponse<List<Produksi>>>
+
+    @POST("produksi")
+    suspend fun addProduksi(@Body request: Map<String, Any>): Response<ApiResponse<Produksi>>
+
+    @GET("dashboard")
+    suspend fun getDashboard(): Response<ApiResponse<Map<String, Any>>>
 }
 
 // Helper data class for login response parsing if structure differs

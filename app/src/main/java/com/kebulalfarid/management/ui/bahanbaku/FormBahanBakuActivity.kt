@@ -1,15 +1,53 @@
 package com.kebulalfarid.management.ui.bahanbaku
 
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import com.kebulalfarid.management.databinding.ActivityFormBahanBakuBinding
 
 class FormBahanBakuActivity : AppCompatActivity() {
     private lateinit var binding: ActivityFormBahanBakuBinding
+    private val viewModel: BahanBakuViewModel by viewModels()
+    private var bahanId: Long = -1L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityFormBahanBakuBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        bahanId = intent.getLongExtra("id", -1L)
+        if (bahanId != -1L) {
+            binding.etNamaBahan.setText(intent.getStringExtra("nama") ?: "")
+            binding.etSatuan.setText(intent.getStringExtra("satuan") ?: "")
+            // Check if extra fields exist in layout or add them if needed
+            binding.btnSaveBahanBaku.text = "Update Bahan Baku"
+        }
+
+        binding.btnSaveBahanBaku.setOnClickListener {
+            val nama = binding.etNamaBahan.text.toString().trim()
+            val satuan = binding.etSatuan.text.toString().trim()
+
+            if (nama.isEmpty() || satuan.isEmpty()) {
+                Toast.makeText(this, "Nama dan satuan harus diisi", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val stok = intent.getDoubleExtra("stok", 0.0)
+            val stokMin = intent.getDoubleExtra("stok_minimum", 5.0)
+
+            if (bahanId == -1L) {
+                viewModel.addBahanBaku(nama, satuan, stok, stokMin)
+            } else {
+                viewModel.updateBahanBaku(bahanId, nama, satuan, stok, stokMin)
+            }
+        }
+
+        viewModel.actionStatus.observe(this) { (success, message) ->
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            if (success) {
+                finish()
+            }
+        }
     }
 }
