@@ -1,7 +1,23 @@
 package com.kebulalfarid.management.data.repository
 
+import com.kebulalfarid.management.data.model.ApiResponse
+import com.kebulalfarid.management.data.model.MutasiStok
 import com.kebulalfarid.management.data.remote.ApiService
+import retrofit2.Response
 
 class StokRepository(private val apiService: ApiService) {
-    // Repository methods for stock mutation
+    suspend fun getMutasiStok(): Response<ApiResponse<List<MutasiStok>>> {
+        return apiService.getMutasiStok()
+    }
+
+    suspend fun addMutasiStok(bahanBakuId: Long, jumlah: Double, tipe: String, keterangan: String, tanggal: String): Response<ApiResponse<MutasiStok>> {
+        val body = mapOf(
+            "bahan_baku_id" to bahanBakuId,
+            "jumlah" to jumlah,
+            "tipe" to tipe,
+            "keterangan" to keterangan,
+            "tanggal" to tanggal
+        )
+        return apiService.addMutasiStok(body)
+    }
 }
