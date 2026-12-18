@@ -1,6 +1,8 @@
 package com.kebulalfarid.management.data.remote
 
 import com.kebulalfarid.management.data.model.*
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.*
 
@@ -18,36 +20,7 @@ interface ApiService {
     @PUT("user/profile")
     suspend fun updateProfile(@Body request: Map<String, String>): Response<ApiResponse<User>>
 
-    @GET("transaksi")
-    suspend fun getTransaksi(@Query("tipe_penjualan") tipe: String? = null): Response<ApiResponse<List<Transaksi>>>
-
-    @POST("transaksi")
-    suspend fun addTransaksi(@Body transaksi: Map<String, Any>): Response<ApiResponse<Transaksi>>
-
-    @GET("pengeluaran")
-    suspend fun getPengeluaran(): Response<ApiResponse<List<Pengeluaran>>>
-
-    @POST("pengeluaran")
-    suspend fun addPengeluaran(@Body pengeluaran: Map<String, Any>): Response<ApiResponse<Pengeluaran>>
-
-    @DELETE("pengeluaran/{id}")
-    suspend fun deletePengeluaran(@Path("id") id: Long): Response<ApiResponse<Any>>
-
-    @GET("pemasukan")
-    suspend fun getPemasukan(): Response<ApiResponse<List<Map<String, Any>>>>
-
-    @POST("pemasukan")
-    suspend fun addPemasukan(@Body pemasukan: Map<String, Any>): Response<ApiResponse<Map<String, Any>>>
-
-    @GET("laporan/keuangan")
-    suspend fun getLaporanKeuangan(@Query("start_date") start: String?, @Query("end_date") end: String?): Response<ApiResponse<Map<String, Any>>>
-
-    @GET("bahan-baku")
-    suspend fun getBahanBaku(): Response<ApiResponse<List<BahanBaku>>>
-
-    @GET("menu")
-    suspend fun getMenu(): Response<ApiResponse<List<Menu>>>
-
+    // Super Admin User Management (CRUD)
     @GET("users")
     suspend fun getUsers(
         @Query("search") search: String? = null,
@@ -58,13 +31,63 @@ interface ApiService {
     suspend fun createUser(@Body request: Map<String, String>): Response<ApiResponse<User>>
 
     @PUT("users/{id}")
-    suspend fun updateUser(
-        @Path("id") id: Long,
-        @Body request: Map<String, String>
-    ): Response<ApiResponse<User>>
+    suspend fun updateUser(@Path("id") id: Long, @Body request: Map<String, String>): Response<ApiResponse<User>>
 
     @DELETE("users/{id}")
     suspend fun deleteUser(@Path("id") id: Long): Response<ApiResponse<Any>>
+
+    // Transaksi / POS Kasir
+    @GET("transaksi")
+    suspend fun getTransaksi(
+        @Query("tipe_penjualan") tipe: String? = null,
+        @Query("tanggal") tanggal: String? = null
+    ): Response<ApiResponse<List<Transaksi>>>
+
+    @POST("transaksi")
+    suspend fun addTransaksi(@Body transaksi: TransaksiRequest): Response<ApiResponse<Transaksi>>
+
+    // Pengeluaran
+    @GET("pengeluaran")
+    suspend fun getPengeluaran(
+        @Query("kategori") kategori: String? = null,
+        @Query("tanggal") tanggal: String? = null
+    ): Response<ApiResponse<List<Pengeluaran>>>
+
+    @POST("pengeluaran")
+    suspend fun addPengeluaran(@Body pengeluaran: PengeluaranRequest): Response<ApiResponse<Pengeluaran>>
+
+    @Multipart
+    @POST("pengeluaran")
+    suspend fun addPengeluaranMultipart(
+        @Part("kategori") kategori: RequestBody,
+        @Part("keterangan") keterangan: RequestBody,
+        @Part("jumlah") jumlah: RequestBody,
+        @Part("tanggal") tanggal: RequestBody,
+        @Part bukti: MultipartBody.Part
+    ): Response<ApiResponse<Pengeluaran>>
+
+    @DELETE("pengeluaran/{id}")
+    suspend fun deletePengeluaran(@Path("id") id: Long): Response<ApiResponse<Any>>
+
+    // Laporan Keuangan
+    @GET("laporan/keuangan")
+    suspend fun getLaporanKeuangan(
+        @Query("period") period: String? = null,
+        @Query("start_date") start: String? = null,
+        @Query("end_date") end: String? = null
+    ): Response<ApiResponse<Map<String, Any>>>
+
+    // Bahan Baku & Menu
+    @GET("bahan-baku")
+    suspend fun getBahanBaku(): Response<ApiResponse<List<BahanBaku>>>
+
+    @GET("menu")
+    suspend fun getMenu(): Response<ApiResponse<List<Menu>>>
+
+    // Optional Multipart Image Upload
+    @Multipart
+    @POST("upload/image")
+    suspend fun uploadImage(@Part image: MultipartBody.Part): Response<ApiResponse<Map<String, String>>>
 
     @GET("bahan-baku/{id}")
     suspend fun getBahanBakuById(@Path("id") id: Long): Response<ApiResponse<BahanBaku>>
@@ -103,7 +126,32 @@ interface ApiService {
     suspend fun getDashboard(): Response<ApiResponse<Map<String, Any>>>
 }
 
-// Helper data class for login response parsing if structure differs
+data class TransaksiRequest(
+    val tipe_penjualan: String,
+    val channel: String?,
+    val total_harga: Double,
+    val metode_pembayaran: String,
+    val tanggal: String,
+    val catatan: String?,
+    val items: List<ItemRequest>
+)
+
+data class ItemRequest(
+    val menu_id: Int,
+    val nama_menu: String,
+    val jumlah: Int,
+    val harga_satuan: Double,
+    val subtotal: Double
+)
+
+data class PengeluaranRequest(
+    val kategori: String,
+    val keterangan: String,
+    val jumlah: Double,
+    val tanggal: String,
+    val bukti_path: String? = null
+)
+
 data class JsonObjectResponse(
     val success: Boolean,
     val message: String,

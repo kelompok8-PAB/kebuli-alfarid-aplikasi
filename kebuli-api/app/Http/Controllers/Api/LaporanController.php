@@ -14,11 +14,11 @@ class LaporanController extends Controller
     public function keuangan(Request $request)
     {
         try {
-            $period = $request->input('period', 'bulanan'); // bulanan, tahunan, harian
+            $period = $request->input('period', 'bulanan');
             $startDate = $request->input('start_date');
             $endDate = $request->input('end_date');
 
-            if (! $startDate || ! $endDate) {
+            if (empty($startDate) || empty($endDate)) {
                 if ($period === 'tahunan') {
                     $startDate = Carbon::now()->startOfYear()->toDateString();
                     $endDate = Carbon::now()->endOfYear()->toDateString();
@@ -31,38 +31,48 @@ class LaporanController extends Controller
                 }
             }
 
-            $penjualanQuery = Transaksi::whereBetween('tanggal', [$startDate, $endDate]);
+            $transaksis = Transaksi::whereBetween('tanggal', [$startDate, $endDate])->get();
 
-            $totalPenjualan = (clone $penjualanQuery)->sum('total_harga');
+            $totalPenjualan = (float) $transaksis->sum('total_harga');
 
-            $totalPenjualanOffline = (clone $penjualanQuery)
-                ->where('tipe_penjualan', 'offline')
-                ->sum('total_harga');
+            $totalPenjualanOffline = (float) $transaksis->filter(function ($t) {
+                return strtolower($t->tipe_penjualan) === 'offline';
+            })->sum('total_harga');
 
-            $totalPenjualanOnline = (clone $penjualanQuery)
-                ->where('tipe_penjualan', '!=', 'offline')
-                ->sum('total_harga');
+            $totalPenjualanOnline = (float) $transaksis->filter(function ($t) {
+                $tipe = strtolower($t->tipe_penjualan);
+                $channel = strtolower($t->channel ?? '');
+                return $tipe !== 'offline' || !empty($channel);
+            })->sum('total_harga');
 
             if ($totalPenjualanOnline == 0 && $totalPenjualan > $totalPenjualanOffline) {
                 $totalPenjualanOnline = $totalPenjualan - $totalPenjualanOffline;
             }
 
-            $totalPengeluaran = Pengeluaran::whereBetween('tanggal', [$startDate, $endDate])->sum('jumlah');
+            $pengeluarans = Pengeluaran::whereBetween('tanggal', [$startDate, $endDate])->get();
+            $totalPengeluaran = (float) $pengeluarans->sum('jumlah');
 
-            $totalPemasukan = $totalPenjualan;
-            $labaBersih = $totalPemasukan - $totalPengeluaran;
+            $labaBersih = $totalPenjualan - $totalPengeluaran;
 
-            $penjualanByChannel = Transaksi::whereBetween('tanggal', [$startDate, $endDate])
-                ->select('tipe_penjualan')
-                ->selectRaw('sum(total_harga) as total, count(*) as count')
-                ->groupBy('tipe_penjualan')
-                ->get();
+            $penjualanByChannel = $transaksis->groupBy(function ($item) {
+                return !empty($item->channel) ? strtolower($item->channel) : strtolower($item->tipe_penjualan);
+            })->map(function ($group, $key) {
+                return [
+                    'tipe_penjualan' => $key,
+                    'total' => (float) $group->sum('total_harga'),
+                    'count' => $group->count()
+                ];
+            })->values();
 
-            $pengeluaranByKategori = Pengeluaran::whereBetween('tanggal', [$startDate, $endDate])
-                ->select('kategori')
-                ->selectRaw('sum(jumlah) as total, count(*) as count')
-                ->groupBy('kategori')
-                ->get();
+            $pengeluaranByKategori = $pengeluarans->groupBy(function ($item) {
+                return $item->kategori ?: 'Lainnya';
+            })->map(function ($group, $key) {
+                return [
+                    'kategori' => $key,
+                    'total' => (float) $group->sum('jumlah'),
+                    'count' => $group->count()
+                ];
+            })->values();
 
             return response()->json([
                 'success' => true,
@@ -76,7 +86,7 @@ class LaporanController extends Controller
                         'total_penjualan' => $totalPenjualan,
                         'total_penjualan_offline' => $totalPenjualanOffline,
                         'total_penjualan_online' => $totalPenjualanOnline,
-                        'total_pemasukan' => $totalPemasukan,
+                        'total_pemasukan' => $totalPenjualan,
                         'total_pengeluaran' => $totalPengeluaran,
                         'laba_bersih' => $labaBersih,
                     ],

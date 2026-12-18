@@ -1,26 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#800020</color>
-    <color name="primary_dark">#5A0016</color>
+    <color name="primary">#7A0019</color>
+    <color name="primary_dark">#4D000F</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="primary_container">#FFD8E4</color>
+    <color name="primary_container">#FDF2F4</color>
+    <color name="on_primary_container">#5A0012</color>
+
     <color name="secondary">#D4AF37</color>
     <color name="secondary_container">#FFF3C4</color>
     <color name="on_secondary">#000000</color>
-    <color name="background">#FFFBFE</color>
-    <color name="on_background">#1C1B1F</color>
-    <color name="surface">#FFFBFE</color>
-    <color name="surface_variant">#F5EFF2</color>
-    <color name="on_surface">#1C1B1F</color>
-    <color name="outline">#E2D8DC</color>
-    <color name="text_primary">#1C1B1F</color>
-    <color name="text_secondary">#6B6468</color>
-    <color name="error">#B3261E</color>
 
-    <!-- Role Owner Status Colors -->
-    <color name="owner_success">#1B7A43</color>
-    <color name="owner_success_bg">#E6F4EC</color>
-    <color name="owner_warning">#B26A00</color>
-    <color name="owner_warning_bg">#FFF4E0</color>
-    <color name="owner_danger_bg">#FDECEC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="on_surface">#1C1B1F</color>
+    <color name="surface_variant">#F1F3F4</color>
+    <color name="on_surface_variant">#49454F</color>
+    <color name="outline">#E0E0E0</color>
+
+    <color name="background">#F8F9FA</color>
+    <color name="on_background">#1C1B1F</color>
+
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="text_hint">#BDBDBD</color>
+
+    <color name="success">#2E7D32</color>
+    <color name="success_container">#E8F5E9</color>
+
+    <color name="error">#C62828</color>
+    <color name="error_container">#FFEBEE</color>
+    <color name="on_error_container">#7A1025</color>
+
+    <color name="info">#1565C0</color>
+    <color name="info_container">#E3F2FD</color>
+
+    <color name="owner_success">#2E7D32</color>
+    <color name="owner_success_bg">#E8F5E9</color>
+    <color name="owner_warning">#F57C00</color>
+    <color name="owner_warning_bg">#FFF3E0</color>
+    <color name="owner_danger_bg">#FFEBEE</color>
 </resources>
