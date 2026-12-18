@@ -6,7 +6,6 @@ enum class UserSection {
     MENU,
     PRODUKSI,
     PENJUALAN,
-    PEMASUKAN,
     PENGELUARAN,
     LAPORAN
 }

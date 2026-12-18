@@ -4,19 +4,22 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kebulalfarid.management.data.model.User
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.data.repository.AuthRepository
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
+sealed class LoginState {
+    data class Success(val user: User, val token: String) : LoginState()
+    data class Error(val message: String) : LoginState()
+}
+
 class LoginViewModel : ViewModel() {
     private val authRepository = AuthRepository(ApiClient.instance)
 
-    private val _loginResult = MutableLiveData<Pair<Boolean, String?>>()
-    val loginResult: LiveData<Pair<Boolean, String?>> get() = _loginResult
-
-    private val _userRole = MutableLiveData<String?>()
-    val userRole: LiveData<String?> get() = _userRole
+    private val _loginState = MutableLiveData<LoginState>()
+    val loginState: LiveData<LoginState> get() = _loginState
 
     fun login(email: String, pass: String) {
         viewModelScope.launch {
@@ -25,24 +28,32 @@ class LoginViewModel : ViewModel() {
                 if (response.isSuccessful && response.body()?.success == true) {
                     val data = response.body()?.data
                     if (data != null) {
-                        _userRole.postValue(data.user.role)
-                        _loginResult.postValue(Pair(true, data.token))
+                        _loginState.postValue(LoginState.Success(data.user, data.token))
                     } else {
-                        _loginResult.postValue(Pair(false, "Data login kosong"))
+                        _loginState.postValue(LoginState.Error("Respon server kosong"))
                     }
                 } else {
                     val errorMsg = try {
                         val errorStr = response.errorBody()?.string()
                         if (!errorStr.isNullOrEmpty()) {
-                            JSONObject(errorStr).optString("message", "Email/password salah or error")
-                        } else response.message()
+                            val json = JSONObject(errorStr)
+                            json.optString("message", "Email atau password salah (${response.code()})")
+                        } else {
+                            "Error HTTP ${response.code()}: ${response.message()}"
+                        }
                     } catch (e: Exception) {
                         "Login gagal (${response.code()})"
                     }
-                    _loginResult.postValue(Pair(false, errorMsg))
+                    _loginState.postValue(LoginState.Error(errorMsg))
                 }
             } catch (e: Exception) {
-                _loginResult.postValue(Pair(false, e.localizedMessage ?: "Terjadi kesalahan koneksi"))
+                val connMsg = if (e.localizedMessage?.contains("connect", ignoreCase = true) == true ||
+                    e.localizedMessage?.contains("timeout", ignoreCase = true) == true) {
+                    "Tidak dapat terhubung ke Server API. Pastikan Laravel 'php artisan serve --host=0.0.0.0' aktif & IP laptop sesuai."
+                } else {
+                    "Error Koneksi: ${e.localizedMessage}"
+                }
+                _loginState.postValue(LoginState.Error(connMsg))
             }
         }
     }

@@ -39,17 +39,22 @@ class LoginActivity : AppCompatActivity() {
             viewModel.login(email, password)
         }
 
-        viewModel.loginResult.observe(this) { result ->
-            val (success, message) = result
-            if (success && message != null) {
-                sessionManager.saveAuthToken(message)
-                viewModel.userRole.value?.let { role ->
-                    sessionManager.saveUser(1L, "User", email = binding.etEmail.text.toString(), role = role)
+        viewModel.loginState.observe(this) { state ->
+            when (state) {
+                is LoginState.Success -> {
+                    sessionManager.saveAuthToken(state.token)
+                    sessionManager.saveUser(
+                        id = state.user.id.toLong(),
+                        name = state.user.name,
+                        email = state.user.email,
+                        role = state.user.role
+                    )
+                    Toast.makeText(this, "Selamat Datang, ${state.user.name}!", Toast.LENGTH_SHORT).show()
+                    navigateToDashboard()
                 }
-                Toast.makeText(this, "Login Berhasil", Toast.LENGTH_SHORT).show()
-                navigateToDashboard()
-            } else {
-                Toast.makeText(this, message ?: "Login Gagal", Toast.LENGTH_SHORT).show()
+                is LoginState.Error -> {
+                    Toast.makeText(this, state.message, Toast.LENGTH_LONG).show()
+                }
             }
         }
     }

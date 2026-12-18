@@ -6,7 +6,6 @@ import com.kebulalfarid.management.data.remote.ApiService
 import retrofit2.Response
 
 class UserRepository(private val apiService: ApiService) {
-
     suspend fun getUsers(search: String? = null, role: String? = null): Response<ApiResponse<List<User>>> {
         return apiService.getUsers(search?.takeIf { it.isNotBlank() }, role?.takeIf { it.isNotBlank() })
     }

@@ -30,13 +30,15 @@
 
         <activity android:name=".ui.auth.RegisterActivity" android:exported="false" />
         <activity android:name=".ui.dashboard.DashboardActivity" android:exported="false" />
+        <activity android:name=".ui.admin.UserManagementActivity" android:exported="false" />
+        <activity android:name=".ui.admin.UserFormActivity" android:exported="false" />
         <activity android:name=".ui.bahanbaku.BahanBakuActivity" android:exported="false" />
         <activity android:name=".ui.bahanbaku.FormBahanBakuActivity" android:exported="false" />
         <activity android:name=".ui.stok.StokActivity" android:exported="false" />
         <activity android:name=".ui.menu.MenuActivity" android:exported="false" />
         <activity android:name=".ui.produksi.ProduksiActivity" android:exported="false" />
         <activity android:name=".ui.penjualan.PenjualanActivity" android:exported="false" />
-        <activity android:name=".ui.pemasukan.PemasukanActivity" android:exported="false" />
+        <activity android:name=".ui.penjualan.PenjualanKasirActivity" android:exported="false" />
         <activity android:name=".ui.pengeluaran.PengeluaranActivity" android:exported="false" />
         <activity android:name=".ui.laporan.LaporanActivity" android:exported="false" />
         <activity android:name=".ui.profile.ProfileActivity" android:exported="false" />
