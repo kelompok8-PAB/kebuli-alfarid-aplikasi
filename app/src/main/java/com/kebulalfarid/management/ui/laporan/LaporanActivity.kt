@@ -203,16 +203,21 @@ class LaporanActivity : AppCompatActivity() {
         }
     }
 
+    private fun parseNum(obj: Any?): Double {
+        return when (obj) {
+            is Number -> obj.toDouble()
+            is String -> obj.toDoubleOrNull() ?: 0.0
+            else -> 0.0
+        }
+    }
+
     private fun renderLaporan(map: Map<String, Any>?) {
         val summary = map?.get("summary") as? Map<*, *>
 
-        fun summaryDouble(key: String): Double =
-            (summary?.get(key) as? Number)?.toDouble() ?: 0.0
-
-        val laba = summaryDouble("laba_bersih")
-        var offlineTotal = summaryDouble("total_penjualan_offline")
-        var onlineTotal = summaryDouble("total_penjualan_online")
-        val totalPengeluaran = summaryDouble("total_pengeluaran")
+        val laba = parseNum(summary?.get("laba_bersih"))
+        var offlineTotal = parseNum(summary?.get("total_penjualan_offline"))
+        var onlineTotal = parseNum(summary?.get("total_penjualan_online"))
+        val totalPengeluaran = parseNum(summary?.get("total_pengeluaran"))
 
         val breakdownPenjualan = map?.get("breakdown_penjualan") as? List<*>
         val breakdownPengeluaran = map?.get("breakdown_pengeluaran") as? List<*>
@@ -222,7 +227,7 @@ class LaporanActivity : AppCompatActivity() {
             breakdownPenjualan.forEach { item ->
                 if (item is Map<*, *>) {
                     val tipe = item["tipe_penjualan"]?.toString()?.lowercase() ?: ""
-                    val tot = (item["total"] as? Number)?.toDouble() ?: 0.0
+                    val tot = parseNum(item["total"])
                     if (tipe == "offline") offlineTotal += tot else onlineTotal += tot
                 }
             }
@@ -244,8 +249,8 @@ class LaporanActivity : AppCompatActivity() {
         list.forEach { item ->
             if (item is Map<*, *>) {
                 val tipe = item["tipe_penjualan"]?.toString()?.lowercase() ?: "online"
-                val tot = (item["total"] as? Number)?.toDouble() ?: 0.0
-                val count = (item["count"] as? Number)?.toInt() ?: 0
+                val tot = parseNum(item["total"])
+                val count = (item["count"] as? Number)?.toInt() ?: (item["count"]?.toString()?.toIntOrNull() ?: 0)
                 val label = when (tipe) {
                     "offline" -> "Offline (POS Kasir)"
                     "gofood" -> "GoFood"
@@ -268,8 +273,8 @@ class LaporanActivity : AppCompatActivity() {
         list.forEach { item ->
             if (item is Map<*, *>) {
                 val kategori = item["kategori"]?.toString() ?: "-"
-                val tot = (item["total"] as? Number)?.toDouble() ?: 0.0
-                val count = (item["count"] as? Number)?.toInt() ?: 0
+                val tot = parseNum(item["total"])
+                val count = (item["count"] as? Number)?.toInt() ?: (item["count"]?.toString()?.toIntOrNull() ?: 0)
                 lines.add("• $kategori: ${formatRupiah(tot)} ($count catatan)")
             }
         }

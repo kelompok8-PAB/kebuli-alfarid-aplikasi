@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.kebulalfarid.management.R
 import com.kebulalfarid.management.data.remote.ApiClient
+import com.kebulalfarid.management.data.remote.PengeluaranRequest
 import com.kebulalfarid.management.databinding.ActivityPengeluaranBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,18 +27,15 @@ class PengeluaranActivity : AppCompatActivity() {
     private var selectedReceiptUri: Uri? = null
     private var selectedReceiptPath: String? = null
 
-    private val pickImageLauncher = registerForActivityResult(
-        object : ActivityResultContracts.GetContent() { uri: Uri? ->
-            uri?.let {
-                selectedReceiptUri = it
-                selectedReceiptPath = "receipts/${System.currentTimeMillis()}.jpg"
-                runOnUiThread {
-                    Toast.makeText(this, "Gambar terpilih, proses upload...", Toast.LENGTH_SHORT).show()
-                }
+    private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        uri?.let {
+            selectedReceiptUri = it
+            selectedReceiptPath = "receipts/${System.currentTimeMillis()}.jpg"
+            runOnUiThread {
+                Toast.makeText(this@PengeluaranActivity, "Gambar terpilih, proses upload...", Toast.LENGTH_SHORT).show()
             }
-        },
-        object : ActivityResultContracts.Int() {}
-    )
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -89,32 +87,15 @@ class PengeluaranActivity : AppCompatActivity() {
 
         val tanggalStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 
-        // Jika user sudah memilih gambar, simpan path sementara
-        var buktiPath: String? = null
-        if (selectedReceiptUri != null) {
-            CoroutineScope(Dispatchers.IO).launch {
-                try {
-                    val response = ApiClient.instance.addTransaksi(payload) // placeholder, gunakan endpoint upload
-                    // Simpan path sementara
-                    selectedReceiptPath = "receipts/${System.currentTimeMillis()}.jpg"
-                    runOnUiThread {
-                        Toast.makeText(this, "Bukti disimpan di path: $selectedReceiptPath", Toast.LENGTH_SHORT).show()
-                    }
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    runOnUiThread {
-                        Toast.makeText(this, "Gagal proses bukti: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-        }
+        // Use the already-set path from image selection (no separate upload in this version)
+        val buktiPath = selectedReceiptPath
 
-        val payload = mapOf<String, Any>(
-            "kategori" to kategori,
-            "keterangan" to keterangan,
-            "jumlah" to jumlah,
-            "tanggal" to tanggalStr,
-            "bukti_path" to selectedReceiptPath
+        val request = PengeluaranRequest(
+            kategori = kategori,
+            keterangan = keterangan,
+            jumlah = jumlah,
+            tanggal = tanggalStr,
+            bukti_path = buktiPath
         )
 
         binding.btnSavePengeluaran.isEnabled = false
@@ -122,7 +103,7 @@ class PengeluaranActivity : AppCompatActivity() {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val response = ApiClient.instance.addPengeluaran(payload)
+                val response = ApiClient.instance.addPengeluaran(request)
                 withContext(Dispatchers.Main) {
                     binding.btnSavePengeluaran.isEnabled = true
                     binding.pbPengeluaran.visibility = View.GONE
@@ -161,9 +142,8 @@ class PengeluaranActivity : AppCompatActivity() {
                         val data = response.body()?.data ?: emptyList()
                         // Tampilkan URL bukti jika ada
                         val items = data.map { pengeluaran ->
-                            val buktiUrl = (pengeluaran as? Map<*, *>)?.get("bukti_url")?.toString()
-                                ?: (pengeluaran.bukti_url ?: null)
-                            "$it (Bukti: $buktiUrl)"
+                            val buktiUrl = pengeluaran.buktiUrl
+                            "$pengeluaran (Bukti: $buktiUrl)"
                         }
                         Toast.makeText(this@PengeluaranActivity, "Dimuat ${data.size} data pengeluaran", Toast.LENGTH_SHORT).show()
                     } else {
