@@ -1,5 +1,6 @@
 package com.kebulalfarid.management.ui.pengeluaran
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -7,6 +8,7 @@ import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.data.remote.PengeluaranRequest
 import com.kebulalfarid.management.databinding.ActivityPengeluaranBinding
@@ -22,6 +24,7 @@ class PengeluaranActivity : AppCompatActivity() {
     private lateinit var binding: ActivityPengeluaranBinding
     private var selectedReceiptUri: Uri? = null
     private var selectedReceiptPath: String? = null
+    private lateinit var adapter: PengeluaranAdapter
 
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
@@ -40,11 +43,25 @@ class PengeluaranActivity : AppCompatActivity() {
 
         binding.btnBackPengeluaran.setOnClickListener { finish() }
         binding.btnPickReceiptProof.setOnClickListener { pickImageLauncher.launch("image/*") }
-        binding.btnSavePengeluaran.setOnClickListener { savePengeluaran() } // Fix: added click listener
+        binding.btnSavePengeluaran.setOnClickListener { savePengeluaran() }
 
         setupKategoriDropdown()
+        setupRecyclerView()
 
         fetchPengeluaran()
+    }
+
+    private fun setupRecyclerView() {
+        adapter = PengeluaranAdapter(emptyList()) { url ->
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            try {
+                startActivity(intent)
+            } catch (e: Exception) {
+                Toast.makeText(this, "Tidak dapat membuka gambar: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+            }
+        }
+        binding.rvPengeluaran.layoutManager = LinearLayoutManager(this)
+        binding.rvPengeluaran.adapter = adapter
     }
 
     private fun setupKategoriDropdown() {
@@ -134,7 +151,7 @@ class PengeluaranActivity : AppCompatActivity() {
                     binding.pbPengeluaran.visibility = View.GONE
                     if (response.isSuccessful && response.body()?.success == true) {
                         val data = response.body()?.data ?: emptyList()
-                        Toast.makeText(this@PengeluaranActivity, "Dimuat ${data.size} data pengeluaran", Toast.LENGTH_SHORT).show()
+                        adapter.updateData(data)
                     } else {
                         Toast.makeText(this@PengeluaranActivity, "Gagal memuat data pengeluaran", Toast.LENGTH_SHORT).show()
                     }
