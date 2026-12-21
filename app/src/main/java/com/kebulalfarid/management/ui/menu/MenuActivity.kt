@@ -35,6 +35,10 @@ class MenuActivity : AppCompatActivity() {
         binding.rvMenu.layoutManager = LinearLayoutManager(this)
         binding.rvMenu.adapter = adapter
 
+        binding.btnAddMenu.setOnClickListener {
+            startActivity(Intent(this, FormMenuActivity::class.java))
+        }
+
         viewModel.menuList.observe(this) { list ->
             adapter.updateData(list)
         }
