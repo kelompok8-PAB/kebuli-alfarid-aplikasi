@@ -1,16 +1,12 @@
 package com.kebulalfarid.management.ui.pengeluaran
 
-import android.app.DatePickerDialog
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
-import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.kebulalfarid.management.R
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.data.remote.PengeluaranRequest
 import com.kebulalfarid.management.databinding.ActivityPengeluaranBinding
@@ -32,7 +28,7 @@ class PengeluaranActivity : AppCompatActivity() {
             selectedReceiptUri = it
             selectedReceiptPath = "receipts/${System.currentTimeMillis()}.jpg"
             runOnUiThread {
-                Toast.makeText(this@PengeluaranActivity, "Gambar terpilih, proses upload...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@PengeluaranActivity, "Gambar terpilih", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -44,6 +40,7 @@ class PengeluaranActivity : AppCompatActivity() {
 
         binding.btnBackPengeluaran.setOnClickListener { finish() }
         binding.btnPickReceiptProof.setOnClickListener { pickImageLauncher.launch("image/*") }
+        binding.btnSavePengeluaran.setOnClickListener { savePengeluaran() } // Fix: added click listener
 
         setupKategoriDropdown()
 
@@ -87,15 +84,12 @@ class PengeluaranActivity : AppCompatActivity() {
 
         val tanggalStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
 
-        // Use the already-set path from image selection (no separate upload in this version)
-        val buktiPath = selectedReceiptPath
-
         val request = PengeluaranRequest(
             kategori = kategori,
             keterangan = keterangan,
             jumlah = jumlah,
             tanggal = tanggalStr,
-            bukti_path = buktiPath
+            bukti_path = selectedReceiptPath
         )
 
         binding.btnSavePengeluaran.isEnabled = false
@@ -140,11 +134,6 @@ class PengeluaranActivity : AppCompatActivity() {
                     binding.pbPengeluaran.visibility = View.GONE
                     if (response.isSuccessful && response.body()?.success == true) {
                         val data = response.body()?.data ?: emptyList()
-                        // Tampilkan URL bukti jika ada
-                        val items = data.map { pengeluaran ->
-                            val buktiUrl = pengeluaran.buktiUrl
-                            "$pengeluaran (Bukti: $buktiUrl)"
-                        }
                         Toast.makeText(this@PengeluaranActivity, "Dimuat ${data.size} data pengeluaran", Toast.LENGTH_SHORT).show()
                     } else {
                         Toast.makeText(this@PengeluaranActivity, "Gagal memuat data pengeluaran", Toast.LENGTH_SHORT).show()
