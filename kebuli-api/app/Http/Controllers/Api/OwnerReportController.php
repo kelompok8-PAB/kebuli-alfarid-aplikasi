@@ -677,7 +677,7 @@ class OwnerReportController extends Controller
             switch ($type) {
                 case 'produksi':
                     $sheetName = 'Laporan Produksi';
-                    $headers = ['Tanggal', 'Nama Menu', 'Kategori', 'Jumlah Produksi', 'Satuan'];
+                    $headers = ['Tanggal', 'Nama Menu', 'Kategori', 'Jumlah Produksi', 'Satuan', 'Keterangan'];
                     $rows = $this->applyPeriod(Produksi::with('menu'), 'tanggal', $period)
                         ->orderByDesc('tanggal')->orderByDesc('id')->get()
                         ->map(fn ($p) => [
@@ -686,6 +686,7 @@ class OwnerReportController extends Controller
                             $p->menu?->kategori ?? '-',
                             (int) $p->jumlah_produksi,
                             'porsi',
+                            $p->keterangan ?: '-',
                         ])->all();
                     $filePrefix = 'laporan_produksi';
                     break;
