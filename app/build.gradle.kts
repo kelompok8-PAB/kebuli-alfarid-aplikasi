@@ -3,8 +3,43 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+import java.net.Inet4Address
+import java.net.NetworkInterface
+import java.util.Properties
+
+fun detectLocalLanIp(): String? {
+    val ignoredKeywords = listOf("virtual", "vmware", "vbox", "docker", "wsl", "hyper-v", "vethernet", "loopback", "tailscale", "zerotier")
+    val candidates = mutableListOf<Pair<Int, String>>()
+    runCatching {
+        val interfaces = NetworkInterface.getNetworkInterfaces()?.toList().orEmpty()
+        for (iface in interfaces) {
+            if (!iface.isUp || iface.isLoopback || iface.isVirtual) continue
+            val name = "${iface.name} ${iface.displayName}".lowercase()
+            if (ignoredKeywords.any { name.contains(it) }) continue
+            val priority = when {
+                name.contains("wi-fi") || name.contains("wifi") || name.contains("wlan") || name.contains("wireless") -> 1
+                name.contains("eth") || name.contains("lan") -> 2
+                else -> 3
+            }
+            for (addr in iface.inetAddresses.toList()) {
+                if (addr is Inet4Address && !addr.isLoopbackAddress && addr.isSiteLocalAddress) {
+                    candidates.add(priority to addr.hostAddress)
+                }
+            }
+        }
+    }
+    return candidates.sortedBy { it.first }.firstOrNull()?.second
+}
+
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 val apiBaseUrl = providers.gradleProperty("API_BASE_URL").orNull
-    ?: "http://192.168.1.9:8000/api/"
+    ?: localProps.getProperty("API_BASE_URL")?.takeIf { it.isNotBlank() }
+    ?: detectLocalLanIp()?.let { "http://$it:8000/api/" }
+    ?: "http://10.0.2.2:8000/api/"
 
 android {
     namespace = "com.kebulalfarid.management"
