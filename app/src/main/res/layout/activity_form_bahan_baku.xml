@@ -27,15 +27,31 @@
         android:id="@+id/etSatuan"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Satuan (kg, pcs, dll)"
+        android:hint="Satuan (kg, pcs, liter, gram)"
         android:inputType="text"
+        android:layout_marginBottom="16dp" />
+
+    <EditText
+        android:id="@+id/etStok"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Jumlah Stok Awal"
+        android:inputType="numberDecimal"
+        android:layout_marginBottom="16dp" />
+
+    <EditText
+        android:id="@+id/etStokMinimum"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Batas Stok Minimum"
+        android:inputType="numberDecimal"
         android:layout_marginBottom="24dp" />
 
     <Button
         android:id="@+id/btnSaveBahanBaku"
         android:layout_width="match_parent"
         android:layout_height="@dimen/button_height"
-        android:text="Simpan"
+        android:text="Simpan Bahan Baku"
         android:backgroundTint="@color/primary" />
 
 </LinearLayout>
