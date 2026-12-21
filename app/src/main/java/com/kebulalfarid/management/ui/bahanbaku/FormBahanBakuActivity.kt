@@ -20,21 +20,26 @@ class FormBahanBakuActivity : AppCompatActivity() {
         if (bahanId != -1L) {
             binding.etNamaBahan.setText(intent.getStringExtra("nama") ?: "")
             binding.etSatuan.setText(intent.getStringExtra("satuan") ?: "")
-            // Check if extra fields exist in layout or add them if needed
+            binding.etStok.setText(intent.getDoubleExtra("stok", 0.0).toString())
+            binding.etStokMinimum.setText(intent.getDoubleExtra("stok_minimum", 5.0).toString())
             binding.btnSaveBahanBaku.text = "Update Bahan Baku"
+        } else {
+            binding.etStokMinimum.setText("5.0")
         }
 
         binding.btnSaveBahanBaku.setOnClickListener {
             val nama = binding.etNamaBahan.text.toString().trim()
             val satuan = binding.etSatuan.text.toString().trim()
+            val stokStr = binding.etStok.text.toString().trim()
+            val stokMinStr = binding.etStokMinimum.text.toString().trim()
 
-            if (nama.isEmpty() || satuan.isEmpty()) {
-                Toast.makeText(this, "Nama dan satuan harus diisi", Toast.LENGTH_SHORT).show()
+            if (nama.isEmpty() || satuan.isEmpty() || stokStr.isEmpty() || stokMinStr.isEmpty()) {
+                Toast.makeText(this, "Semua field harus diisi dengan benar", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            val stok = intent.getDoubleExtra("stok", 0.0)
-            val stokMin = intent.getDoubleExtra("stok_minimum", 5.0)
+            val stok = stokStr.toDoubleOrNull() ?: 0.0
+            val stokMin = stokMinStr.toDoubleOrNull() ?: 5.0
 
             if (bahanId == -1L) {
                 viewModel.addBahanBaku(nama, satuan, stok, stokMin)

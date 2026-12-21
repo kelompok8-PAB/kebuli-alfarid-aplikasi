@@ -6,6 +6,8 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import com.kebulalfarid.management.data.model.ApiResponse
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import retrofit2.Response
 import java.io.File
@@ -64,29 +66,33 @@ class OwnerRepository(private val api: OwnerApiService) {
         type: String,
         format: String,
         filter: OwnerPeriodFilter
-    ): Result<OwnerExportResult> {
-        return try {
+    ): Result<OwnerExportResult> = withContext(Dispatchers.IO) {
+        try {
             val response = api.exportReport(type, format, filter.toQueryMap())
             if (!response.isSuccessful) {
-                return Result.failure(Exception(parseError(response)))
+                return@withContext Result.failure(Exception(parseError(response)))
             }
-            val body = response.body() ?: return Result.failure(Exception("File export kosong"))
-            val bytes = body.bytes()
+            val body = response.body() ?: return@withContext Result.failure(Exception("File export kosong"))
+            val bytes = body.use { it.bytes() }
             if (bytes.isEmpty()) {
-                return Result.failure(Exception("Data file export kosong"))
+                return@withContext Result.failure(Exception("Data file export kosong"))
             }
 
             val fallbackName = "laporan_${type}_${System.currentTimeMillis()}.$format"
-            val filename = response.headers()["X-Export-Filename"] ?: fallbackName
+            val rawName = response.headers()["X-Export-Filename"] ?: fallbackName
+            val filename = rawName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
             val mimeType = if (format == "csv") {
                 "text/csv"
             } else {
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             }
 
-            // Simpan salinan lokal untuk share via FileProvider
-            val exportDir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "").apply {
-                if (!exists()) mkdirs()
+            // Simpan salinan lokal untuk buka/bagikan via FileProvider (fallback ke cacheDir/exports)
+            val externalDownloads = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+            val exportDir = if (externalDownloads != null) {
+                externalDownloads.apply { if (!exists()) mkdirs() }
+            } else {
+                File(context.cacheDir, "exports").apply { if (!exists()) mkdirs() }
             }
             val localFile = File(exportDir, filename)
             FileOutputStream(localFile).use { it.write(bytes) }
@@ -108,7 +114,8 @@ class OwnerRepository(private val api: OwnerApiService) {
 
             Result.success(OwnerExportResult(filename, localFile.absolutePath, mimeType))
         } catch (e: Exception) {
-            Result.failure(Exception("Gagal mengunduh file export: ${e.localizedMessage ?: "Koneksi terputus"}"))
+            val detail = e.localizedMessage ?: e.message ?: e.javaClass.simpleName
+            Result.failure(Exception("Gagal mengunduh file export: $detail"))
         }
     }
 

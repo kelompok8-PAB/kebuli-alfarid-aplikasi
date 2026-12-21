@@ -15,9 +15,18 @@
         android:textColor="@color/primary"
         android:layout_marginBottom="16dp" />
 
+    <Button
+        android:id="@+id/btnAddMenu"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/button_height"
+        android:text="Tambah Menu Baru"
+        android:backgroundTint="@color/primary"
+        android:layout_marginBottom="16dp" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMenu"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
 </LinearLayout>
