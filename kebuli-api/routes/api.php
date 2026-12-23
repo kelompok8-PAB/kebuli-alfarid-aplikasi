@@ -31,7 +31,7 @@ Route::middleware(['auth:sanctum', 'owner.readonly'])->group(function () {
     Route::apiResource('resep', ResepController::class)->only(['index', 'store', 'destroy']);
     Route::apiResource('produksi', ProduksiController::class)->only(['index', 'store']);
     Route::apiResource('transaksi', TransaksiController::class)->only(['index', 'store', 'show']);
-    Route::apiResource('pengeluaran', PengeluaranController::class)->only(['index', 'store', 'destroy']);
+    Route::apiResource('pengeluaran', PengeluaranController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::post('upload/image', [UploadController::class, 'image']);
 
