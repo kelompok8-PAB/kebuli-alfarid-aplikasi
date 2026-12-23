@@ -18,9 +18,15 @@ class ProduksiActivity : AppCompatActivity() {
         binding = ActivityProduksiBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.btnBackProduksi.setOnClickListener { finish() }
+
         adapter = ProduksiAdapter(emptyList())
         binding.rvProduksi.layoutManager = LinearLayoutManager(this)
         binding.rvProduksi.adapter = adapter
+
+        binding.btnAddProduksi.setOnClickListener {
+            startActivity(Intent(this, FormProduksiActivity::class.java))
+        }
 
         viewModel.produksiList.observe(this) { list ->
             adapter.updateData(list)

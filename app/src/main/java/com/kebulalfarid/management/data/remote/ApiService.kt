@@ -75,7 +75,7 @@ interface ApiService {
         @Query("period") period: String? = null,
         @Query("start_date") start: String? = null,
         @Query("end_date") end: String? = null
-    ): Response<ApiResponse<Map<String, Any>>>
+    ): Response<ApiResponse<Map<String, @JvmSuppressWildcards Any>>>
 
     // Bahan Baku & Menu
     @GET("bahan-baku")
@@ -93,10 +93,10 @@ interface ApiService {
     suspend fun getBahanBakuById(@Path("id") id: Long): Response<ApiResponse<BahanBaku>>
 
     @POST("bahan-baku")
-    suspend fun addBahanBaku(@Body request: Map<String, Any>): Response<ApiResponse<BahanBaku>>
+    suspend fun addBahanBaku(@Body request: BahanBakuRequest): Response<ApiResponse<BahanBaku>>
 
     @PUT("bahan-baku/{id}")
-    suspend fun updateBahanBaku(@Path("id") id: Long, @Body request: Map<String, Any>): Response<ApiResponse<BahanBaku>>
+    suspend fun updateBahanBaku(@Path("id") id: Long, @Body request: BahanBakuRequest): Response<ApiResponse<BahanBaku>>
 
     @DELETE("bahan-baku/{id}")
     suspend fun deleteBahanBaku(@Path("id") id: Long): Response<ApiResponse<Any>>
@@ -105,13 +105,13 @@ interface ApiService {
     suspend fun getMutasiStok(): Response<ApiResponse<List<MutasiStok>>>
 
     @POST("mutasi-stok")
-    suspend fun addMutasiStok(@Body request: Map<String, Any>): Response<ApiResponse<MutasiStok>>
+    suspend fun addMutasiStok(@Body request: MutasiStokRequest): Response<ApiResponse<MutasiStok>>
 
     @POST("menu")
-    suspend fun addMenu(@Body request: Map<String, Any>): Response<ApiResponse<Menu>>
+    suspend fun addMenu(@Body request: MenuRequest): Response<ApiResponse<Menu>>
 
     @PUT("menu/{id}")
-    suspend fun updateMenu(@Path("id") id: Long, @Body request: Map<String, Any>): Response<ApiResponse<Menu>>
+    suspend fun updateMenu(@Path("id") id: Long, @Body request: MenuRequest): Response<ApiResponse<Menu>>
 
     @DELETE("menu/{id}")
     suspend fun deleteMenu(@Path("id") id: Long): Response<ApiResponse<Any>>
@@ -120,11 +120,39 @@ interface ApiService {
     suspend fun getProduksi(): Response<ApiResponse<List<Produksi>>>
 
     @POST("produksi")
-    suspend fun addProduksi(@Body request: Map<String, Any>): Response<ApiResponse<Produksi>>
+    suspend fun addProduksi(@Body request: ProduksiRequest): Response<ApiResponse<Produksi>>
 
     @GET("dashboard")
-    suspend fun getDashboard(): Response<ApiResponse<Map<String, Any>>>
+    suspend fun getDashboard(): Response<ApiResponse<Map<String, @JvmSuppressWildcards Any>>>
 }
+
+data class BahanBakuRequest(
+    val nama_bahan: String,
+    val satuan: String,
+    val stok: Double,
+    val stok_minimum: Double
+)
+
+data class MutasiStokRequest(
+    val bahan_baku_id: Long,
+    val jumlah: Double,
+    val tipe: String,
+    val keterangan: String,
+    val tanggal: String
+)
+
+data class MenuRequest(
+    val nama_menu: String,
+    val harga: Double,
+    val kategori: String
+)
+
+data class ProduksiRequest(
+    val menu_id: Long,
+    val jumlah_produksi: Int,
+    val tanggal: String,
+    val keterangan: String
+)
 
 data class TransaksiRequest(
     val tipe_penjualan: String,

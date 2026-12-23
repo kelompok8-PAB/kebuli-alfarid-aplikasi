@@ -22,10 +22,16 @@ class ProduksiAdapter(private var list: List<Produksi>) : RecyclerView.Adapter<P
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = list[position]
-        holder.binding.tvMenuName.text = "Menu ID: ${item.menuId}"
-        holder.binding.tvJumlah.text = "Jumlah: ${item.jumlahProduksi}"
-        holder.binding.tvTanggal.text = item.tanggal
-        holder.binding.tvKeterangan.text = "Keterangan: Produksi Harian"
+        holder.binding.tvMenuName.text = item.namaMenu?.takeIf { it.isNotBlank() } ?: "Menu ID: ${item.menuId}"
+        holder.binding.tvJumlah.text = "Jumlah: ${item.jumlahProduksi} Porsi"
+        holder.binding.tvTanggal.text = item.tanggal?.takeIf { it.isNotBlank() } ?: "-"
+        
+        val ket = if (!item.keterangan.isNullOrBlank() && item.keterangan != "null") {
+            item.keterangan
+        } else {
+            "-"
+        }
+        holder.binding.tvKeterangan.text = "Keterangan: $ket"
     }
 
     override fun getItemCount() = list.size

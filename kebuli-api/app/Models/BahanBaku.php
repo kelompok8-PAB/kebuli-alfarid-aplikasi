@@ -15,5 +15,16 @@ class BahanBaku extends Model
         'nama_bahan',
         'satuan',
         'stok',
+        'stok_minimum',
     ];
+
+    protected $casts = [
+        'stok' => 'float',
+        'stok_minimum' => 'float',
+    ];
+
+    public function mutasiStoks()
+    {
+        return $this->hasMany(MutasiStok::class, 'bahan_baku_id');
+    }
 }

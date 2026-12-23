@@ -3,6 +3,7 @@ package com.kebulalfarid.management.data.repository
 import com.kebulalfarid.management.data.model.ApiResponse
 import com.kebulalfarid.management.data.model.BahanBaku
 import com.kebulalfarid.management.data.remote.ApiService
+import com.kebulalfarid.management.data.remote.BahanBakuRequest
 import retrofit2.Response
 
 class BahanBakuRepository(private val apiService: ApiService) {
@@ -15,21 +16,21 @@ class BahanBakuRepository(private val apiService: ApiService) {
     }
 
     suspend fun addBahanBaku(namaBahan: String, satuan: String, stok: Double, stokMinimum: Double): Response<ApiResponse<BahanBaku>> {
-        val body = mapOf(
-            "nama_bahan" to namaBahan,
-            "satuan" to satuan,
-            "stok" to stok,
-            "stok_minimum" to stokMinimum
+        val body = BahanBakuRequest(
+            nama_bahan = namaBahan,
+            satuan = satuan,
+            stok = stok,
+            stok_minimum = stokMinimum
         )
         return apiService.addBahanBaku(body)
     }
 
     suspend fun updateBahanBaku(id: Long, namaBahan: String, satuan: String, stok: Double, stokMinimum: Double): Response<ApiResponse<BahanBaku>> {
-        val body = mapOf(
-            "nama_bahan" to namaBahan,
-            "satuan" to satuan,
-            "stok" to stok,
-            "stok_minimum" to stokMinimum
+        val body = BahanBakuRequest(
+            nama_bahan = namaBahan,
+            satuan = satuan,
+            stok = stok,
+            stok_minimum = stokMinimum
         )
         return apiService.updateBahanBaku(id, body)
     }

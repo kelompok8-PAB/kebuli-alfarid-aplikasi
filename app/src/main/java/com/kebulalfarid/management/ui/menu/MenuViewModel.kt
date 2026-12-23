@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.kebulalfarid.management.data.model.Menu
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.data.repository.MenuRepository
+import com.kebulalfarid.management.utils.ApiErrorUtils
 import kotlinx.coroutines.launch
 
 class MenuViewModel(application: Application) : AndroidViewModel(application) {
@@ -27,9 +28,13 @@ class MenuViewModel(application: Application) : AndroidViewModel(application) {
                     _menuList.value = response.body()?.data ?: emptyList()
                 } else {
                     _menuList.value = emptyList()
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal memuat data menu")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _menuList.value = emptyList()
+                _actionStatus.value = Pair(false, e.localizedMessage ?: "Gagal terhubung ke server")
             }
         }
     }
@@ -42,7 +47,9 @@ class MenuViewModel(application: Application) : AndroidViewModel(application) {
                     _actionStatus.value = Pair(true, "Berhasil menambah menu")
                     fetchMenu()
                 } else {
-                    _actionStatus.value = Pair(false, response.body()?.message ?: "Gagal menambah menu")
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal menambah menu")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _actionStatus.value = Pair(false, e.localizedMessage ?: "Terjadi kesalahan")
@@ -58,7 +65,9 @@ class MenuViewModel(application: Application) : AndroidViewModel(application) {
                     _actionStatus.value = Pair(true, "Berhasil mengupdate menu")
                     fetchMenu()
                 } else {
-                    _actionStatus.value = Pair(false, response.body()?.message ?: "Gagal mengupdate menu")
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal mengupdate menu")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _actionStatus.value = Pair(false, e.localizedMessage ?: "Terjadi kesalahan")
@@ -74,7 +83,9 @@ class MenuViewModel(application: Application) : AndroidViewModel(application) {
                     _actionStatus.value = Pair(true, "Berhasil menghapus menu")
                     fetchMenu()
                 } else {
-                    _actionStatus.value = Pair(false, "Gagal menghapus menu")
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal menghapus menu")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _actionStatus.value = Pair(false, e.localizedMessage ?: "Terjadi kesalahan")

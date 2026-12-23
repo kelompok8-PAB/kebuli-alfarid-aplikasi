@@ -1,5 +1,6 @@
 package com.kebulalfarid.management.ui.stok
 
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -22,16 +23,18 @@ class StokAdapter(private var list: List<MutasiStok>) : RecyclerView.Adapter<Sto
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = list[position]
-        holder.binding.tvBahanName.text = "Bahan ID: ${item.bahanBakuId}"
-        holder.binding.tvTipe.text = item.tipe.uppercase()
-        holder.binding.tvJumlahMutasi.text = "Jumlah: ${item.jumlah}"
-        holder.binding.tvTanggalMutasi.text = item.tanggal
-        holder.binding.tvKetMutasi.text = item.keterangan ?: "-"
+        val tipeStr = item.tipe.orEmpty()
+        val satuanStr = item.satuan?.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""
+        holder.binding.tvBahanName.text = item.namaBahan?.takeIf { it.isNotBlank() } ?: "Bahan ID: ${item.bahanBakuId}"
+        holder.binding.tvTipe.text = if (tipeStr.isNotBlank()) tipeStr.uppercase() else "-"
+        holder.binding.tvJumlahMutasi.text = "Jumlah: ${item.jumlah}$satuanStr"
+        holder.binding.tvTanggalMutasi.text = item.tanggal?.takeIf { it.isNotBlank() } ?: "-"
+        holder.binding.tvKetMutasi.text = item.keterangan?.takeIf { it.isNotBlank() } ?: "-"
 
-        if (item.tipe.lowercase() == "masuk") {
-            holder.binding.tvTipe.setTextColor(android.graphics.Color.parseColor("#4CAF50"))
+        if (tipeStr.lowercase() == "masuk") {
+            holder.binding.tvTipe.setTextColor(Color.parseColor("#4CAF50"))
         } else {
-            holder.binding.tvTipe.setTextColor(android.graphics.Color.RED)
+            holder.binding.tvTipe.setTextColor(Color.RED)
         }
     }
 

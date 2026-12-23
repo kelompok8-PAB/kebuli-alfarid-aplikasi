@@ -5,10 +5,11 @@ import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.kebulalfarid.management.data.model.Menu
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.databinding.ActivityFormProduksiBinding
-import kotlinx.coroutines.CoroutineScope
+import com.kebulalfarid.management.utils.ApiErrorUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -24,6 +25,8 @@ class FormProduksiActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityFormProduksiBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        binding.btnBackFormProduksi.setOnClickListener { finish() }
 
         val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         binding.etTanggal.setText(dateFormat.format(Date()))
@@ -47,7 +50,11 @@ class FormProduksiActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val jumlah = jumlahStr.toIntOrNull() ?: 0
+            val jumlah = jumlahStr.toIntOrNull()
+            if (jumlah == null || jumlah <= 0) {
+                Toast.makeText(this, "Jumlah produksi harus berupa angka lebih dari 0", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
             viewModel.addProduksi(selectedMenu.id.toLong(), jumlah, tanggal, keterangan)
         }
@@ -61,7 +68,7 @@ class FormProduksiActivity : AppCompatActivity() {
     }
 
     private fun loadMenus() {
-        CoroutineScope(Dispatchers.IO).launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val api = ApiClient.instance
                 val response = api.getMenu()
@@ -76,9 +83,21 @@ class FormProduksiActivity : AppCompatActivity() {
                         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
                         binding.spinnerMenu.adapter = adapter
                     }
+                } else {
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal memuat daftar menu")
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@FormProduksiActivity, msg, Toast.LENGTH_SHORT).show()
+                    }
                 }
             } catch (e: Exception) {
-                // Handle error
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        this@FormProduksiActivity,
+                        e.localizedMessage ?: "Gagal memuat daftar menu",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }

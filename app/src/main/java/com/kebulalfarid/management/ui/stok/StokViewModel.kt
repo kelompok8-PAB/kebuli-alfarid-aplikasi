@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.kebulalfarid.management.data.model.MutasiStok
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.data.repository.StokRepository
+import com.kebulalfarid.management.utils.ApiErrorUtils
 import kotlinx.coroutines.launch
 
 class StokViewModel(application: Application) : AndroidViewModel(application) {
@@ -27,9 +28,13 @@ class StokViewModel(application: Application) : AndroidViewModel(application) {
                     _mutasiList.value = response.body()?.data ?: emptyList()
                 } else {
                     _mutasiList.value = emptyList()
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal memuat riwayat mutasi stok")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _mutasiList.value = emptyList()
+                _actionStatus.value = Pair(false, e.localizedMessage ?: "Gagal terhubung ke server")
             }
         }
     }
@@ -39,10 +44,13 @@ class StokViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val response = repository.addMutasiStok(bahanBakuId, jumlah, tipe, keterangan, tanggal)
                 if (response.isSuccessful && response.body()?.success == true) {
-                    _actionStatus.value = Pair(true, "Berhasil mencatat mutasi stok")
+                    val msg = response.body()?.message ?: "Berhasil mencatat mutasi stok"
+                    _actionStatus.value = Pair(true, msg)
                     fetchMutasiStok()
                 } else {
-                    _actionStatus.value = Pair(false, response.body()?.message ?: "Gagal mencatat mutasi stok")
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal mencatat mutasi stok")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _actionStatus.value = Pair(false, e.localizedMessage ?: "Terjadi kesalahan")

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.kebulalfarid.management.databinding.ActivityMenuBinding
@@ -18,7 +19,10 @@ class MenuActivity : AppCompatActivity() {
         binding = ActivityMenuBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        adapter = MenuAdapter(emptyList(),
+        binding.btnBackMenu.setOnClickListener { finish() }
+
+        adapter = MenuAdapter(
+            emptyList(),
             onEdit = { item ->
                 val intent = Intent(this, FormMenuActivity::class.java)
                 intent.putExtra("menu_id", item.id.toLong())
@@ -28,7 +32,14 @@ class MenuActivity : AppCompatActivity() {
                 startActivity(intent)
             },
             onDelete = { item ->
-                viewModel.deleteMenu(item.id.toLong())
+                AlertDialog.Builder(this)
+                    .setTitle("Hapus Menu")
+                    .setMessage("Yakin ingin menghapus menu \"${item.namaMenu}\"?")
+                    .setPositiveButton("Hapus") { _, _ ->
+                        viewModel.deleteMenu(item.id.toLong())
+                    }
+                    .setNegativeButton("Batal", null)
+                    .show()
             }
         )
 
