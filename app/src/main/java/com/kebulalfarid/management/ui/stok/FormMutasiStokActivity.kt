@@ -5,10 +5,11 @@ import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.kebulalfarid.management.data.model.BahanBaku
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.databinding.ActivityFormMutasiStokBinding
-import kotlinx.coroutines.CoroutineScope
+import com.kebulalfarid.management.utils.ApiErrorUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -25,6 +26,8 @@ class FormMutasiStokActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityFormMutasiStokBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        binding.btnBackFormMutasi.setOnClickListener { finish() }
 
         tipeMutasi = intent.getStringExtra("tipe") ?: "masuk"
         binding.tvTitleMutasi.text = if (tipeMutasi == "masuk") "Stok Masuk" else "Stok Keluar"
@@ -51,7 +54,11 @@ class FormMutasiStokActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val jumlah = jumlahStr.toDoubleOrNull() ?: 0.0
+            val jumlah = jumlahStr.toDoubleOrNull()
+            if (jumlah == null || jumlah <= 0.0) {
+                Toast.makeText(this, "Jumlah harus berupa angka lebih dari 0", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
             viewModel.addMutasiStok(selectedBahan.id.toLong(), jumlah, tipeMutasi, ket, tanggal)
         }
@@ -65,24 +72,44 @@ class FormMutasiStokActivity : AppCompatActivity() {
     }
 
     private fun loadBahanBaku() {
-        CoroutineScope(Dispatchers.IO).launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val api = ApiClient.instance
                 val response = api.getBahanBaku()
                 if (response.isSuccessful && response.body()?.success == true) {
                     bahanBakuList = response.body()?.data ?: emptyList()
+                    val targetBahanId = intent.getLongExtra("bahan_id", -1L)
+                    val selectedIndex = if (targetBahanId != -1L) {
+                        bahanBakuList.indexOfFirst { it.id.toLong() == targetBahanId }.takeIf { it >= 0 } ?: 0
+                    } else 0
+
                     withContext(Dispatchers.Main) {
                         val adapter = ArrayAdapter(
                             this@FormMutasiStokActivity,
                             android.R.layout.simple_spinner_item,
-                            bahanBakuList.map { "${it.namaBahan} (${it.satuan})" }
+                            bahanBakuList.map { "${it.namaBahan} (Stok: ${it.stok} ${it.satuan})" }
                         )
                         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
                         binding.spinnerBahanBaku.adapter = adapter
+                        if (selectedIndex >= 0 && selectedIndex < bahanBakuList.size) {
+                            binding.spinnerBahanBaku.setSelection(selectedIndex)
+                        }
+                    }
+                } else {
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal memuat daftar bahan baku")
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@FormMutasiStokActivity, msg, Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
-                // Handle error
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        this@FormMutasiStokActivity,
+                        e.localizedMessage ?: "Gagal memuat daftar bahan baku",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }

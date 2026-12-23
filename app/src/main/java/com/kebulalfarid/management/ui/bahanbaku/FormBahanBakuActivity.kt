@@ -16,6 +16,8 @@ class FormBahanBakuActivity : AppCompatActivity() {
         binding = ActivityFormBahanBakuBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.btnBackFormBahan.setOnClickListener { finish() }
+
         bahanId = intent.getLongExtra("id", -1L)
         if (bahanId != -1L) {
             binding.etNamaBahan.setText(intent.getStringExtra("nama") ?: "")
@@ -24,7 +26,7 @@ class FormBahanBakuActivity : AppCompatActivity() {
             binding.etStokMinimum.setText(intent.getDoubleExtra("stok_minimum", 5.0).toString())
             binding.btnSaveBahanBaku.text = "Update Bahan Baku"
         } else {
-            binding.etStokMinimum.setText("5.0")
+            binding.etStokMinimum.setText("5")
         }
 
         binding.btnSaveBahanBaku.setOnClickListener {
@@ -38,8 +40,12 @@ class FormBahanBakuActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val stok = stokStr.toDoubleOrNull() ?: 0.0
-            val stokMin = stokMinStr.toDoubleOrNull() ?: 5.0
+            val stok = stokStr.toDoubleOrNull()
+            val stokMin = stokMinStr.toDoubleOrNull()
+            if (stok == null || stok < 0.0 || stokMin == null || stokMin < 0.0) {
+                Toast.makeText(this, "Stok dan batas minimum harus berupa angka >= 0", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
             if (bahanId == -1L) {
                 viewModel.addBahanBaku(nama, satuan, stok, stokMin)

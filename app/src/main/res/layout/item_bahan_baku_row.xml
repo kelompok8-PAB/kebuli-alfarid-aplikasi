@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="2dp">
+    android:layout_marginBottom="10dp"
+    app:cardBackgroundColor="@color/surface"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp"
+    app:strokeColor="@color/outline"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,7 +30,7 @@
                 android:text="Nama Bahan"
                 android:textStyle="bold"
                 android:textSize="16sp"
-                android:textColor="@color/primary" />
+                android:textColor="@color/text_primary" />
 
             <TextView
                 android:id="@+id/tvStok"
@@ -35,35 +38,39 @@
                 android:layout_height="wrap_content"
                 android:text="Stok: 0 kg"
                 android:textSize="14sp"
+                android:textColor="@color/text_secondary"
                 android:layout_marginTop="4dp" />
 
             <TextView
                 android:id="@+id/tvStokMinimum"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Stok Min: 0"
+                android:text="Stok Min: 5"
                 android:textSize="12sp"
                 android:textColor="@android:color/holo_red_dark"
-                android:layout_marginTop="2dp" />
+                android:layout_marginTop="2dp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
         <Button
             android:id="@+id/btnEdit"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:text="Edit"
             android:textSize="12sp"
-            android:layout_marginEnd="4dp" />
+            android:layout_marginEnd="6dp" />
 
         <Button
             android:id="@+id/btnDelete"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="36dp"
             android:text="Hapus"
             android:textSize="12sp"
-            android:backgroundTint="@android:color/holo_red_dark" />
+            android:textColor="@android:color/holo_red_dark" />
 
     </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

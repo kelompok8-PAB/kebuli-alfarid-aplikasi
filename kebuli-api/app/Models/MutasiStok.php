@@ -19,6 +19,10 @@ class MutasiStok extends Model
         'tanggal',
     ];
 
+    protected $casts = [
+        'jumlah' => 'float',
+    ];
+
     public function bahanBaku()
     {
         return $this->belongsTo(BahanBaku::class);

@@ -5,11 +5,12 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.databinding.ActivityProfileBinding
 import com.kebulalfarid.management.ui.auth.LoginActivity
+import com.kebulalfarid.management.utils.ApiErrorUtils
 import com.kebulalfarid.management.utils.SessionManager
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -68,7 +69,7 @@ class ProfileActivity : AppCompatActivity() {
         binding.btnSaveProfile.isEnabled = false
         binding.pbProfile.visibility = View.VISIBLE
 
-        CoroutineScope(Dispatchers.IO).launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val response = ApiClient.instance.updateProfile(payload)
                 withContext(Dispatchers.Main) {
@@ -88,7 +89,9 @@ class ProfileActivity : AppCompatActivity() {
                         Toast.makeText(this@ProfileActivity, "Profil & password berhasil diperbarui!", Toast.LENGTH_LONG).show()
                         finish()
                     } else {
-                        Toast.makeText(this@ProfileActivity, response.body()?.message ?: "Gagal memperbarui profil", Toast.LENGTH_SHORT).show()
+                        val msg = response.body()?.message
+                            ?: ApiErrorUtils.parseMessage(response, "Gagal memperbarui profil")
+                        Toast.makeText(this@ProfileActivity, msg, Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {

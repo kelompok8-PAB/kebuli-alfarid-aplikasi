@@ -1,5 +1,6 @@
 package com.kebulalfarid.management.ui.bahanbaku
 
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -26,16 +27,17 @@ class BahanBakuAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = list[position]
+        val minStok = item.stokMinimum
+
         holder.binding.tvNamaBahan.text = item.namaBahan
         holder.binding.tvStok.text = "Stok: ${item.stok} ${item.satuan}"
-        
-        val defaultMinStok = 5.0
-        if (item.stok <= defaultMinStok) {
-            holder.binding.tvStokMinimum.text = "⚠️ PERINGATAN: Stok di bawah minimum ($defaultMinStok)!"
-            holder.binding.tvStokMinimum.setTextColor(android.graphics.Color.RED)
+
+        if (item.stok <= minStok) {
+            holder.binding.tvStokMinimum.text = "PERINGATAN: Stok di bawah/mencapai minimum ($minStok)!"
+            holder.binding.tvStokMinimum.setTextColor(Color.RED)
         } else {
-            holder.binding.tvStokMinimum.text = "Stok Min: $defaultMinStok (Aman)"
-            holder.binding.tvStokMinimum.setTextColor(android.graphics.Color.GRAY)
+            holder.binding.tvStokMinimum.text = "Stok Min: $minStok (Aman)"
+            holder.binding.tvStokMinimum.setTextColor(Color.GRAY)
         }
 
         holder.binding.btnEdit.setOnClickListener { onEdit(item) }

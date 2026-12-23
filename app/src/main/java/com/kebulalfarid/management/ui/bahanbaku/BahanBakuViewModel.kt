@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.kebulalfarid.management.data.model.BahanBaku
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.data.repository.BahanBakuRepository
+import com.kebulalfarid.management.utils.ApiErrorUtils
 import kotlinx.coroutines.launch
 
 class BahanBakuViewModel(application: Application) : AndroidViewModel(application) {
@@ -27,9 +28,13 @@ class BahanBakuViewModel(application: Application) : AndroidViewModel(applicatio
                     _bahanBakuList.value = response.body()?.data ?: emptyList()
                 } else {
                     _bahanBakuList.value = emptyList()
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal memuat data bahan baku")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _bahanBakuList.value = emptyList()
+                _actionStatus.value = Pair(false, e.localizedMessage ?: "Gagal terhubung ke server")
             }
         }
     }
@@ -42,7 +47,9 @@ class BahanBakuViewModel(application: Application) : AndroidViewModel(applicatio
                     _actionStatus.value = Pair(true, "Berhasil menambah bahan baku")
                     fetchBahanBaku()
                 } else {
-                    _actionStatus.value = Pair(false, response.body()?.message ?: "Gagal menambah bahan baku")
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal menambah bahan baku")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _actionStatus.value = Pair(false, e.localizedMessage ?: "Terjadi kesalahan")
@@ -58,7 +65,9 @@ class BahanBakuViewModel(application: Application) : AndroidViewModel(applicatio
                     _actionStatus.value = Pair(true, "Berhasil mengupdate bahan baku")
                     fetchBahanBaku()
                 } else {
-                    _actionStatus.value = Pair(false, response.body()?.message ?: "Gagal mengupdate bahan baku")
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal mengupdate bahan baku")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _actionStatus.value = Pair(false, e.localizedMessage ?: "Terjadi kesalahan")
@@ -74,7 +83,9 @@ class BahanBakuViewModel(application: Application) : AndroidViewModel(applicatio
                     _actionStatus.value = Pair(true, "Berhasil menghapus bahan baku")
                     fetchBahanBaku()
                 } else {
-                    _actionStatus.value = Pair(false, "Gagal menghapus bahan baku")
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal menghapus bahan baku")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _actionStatus.value = Pair(false, e.localizedMessage ?: "Terjadi kesalahan")

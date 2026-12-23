@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.kebulalfarid.management.data.model.Produksi
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.data.repository.ProduksiRepository
+import com.kebulalfarid.management.utils.ApiErrorUtils
 import kotlinx.coroutines.launch
 
 class ProduksiViewModel(application: Application) : AndroidViewModel(application) {
@@ -27,9 +28,13 @@ class ProduksiViewModel(application: Application) : AndroidViewModel(application
                     _produksiList.value = response.body()?.data ?: emptyList()
                 } else {
                     _produksiList.value = emptyList()
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal memuat riwayat produksi")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _produksiList.value = emptyList()
+                _actionStatus.value = Pair(false, e.localizedMessage ?: "Gagal terhubung ke server")
             }
         }
     }
@@ -42,7 +47,9 @@ class ProduksiViewModel(application: Application) : AndroidViewModel(application
                     _actionStatus.value = Pair(true, "Berhasil mencatat produksi")
                     fetchProduksi()
                 } else {
-                    _actionStatus.value = Pair(false, response.body()?.message ?: "Gagal mencatat produksi")
+                    val msg = response.body()?.message
+                        ?: ApiErrorUtils.parseMessage(response, "Gagal mencatat produksi")
+                    _actionStatus.value = Pair(false, msg)
                 }
             } catch (e: Exception) {
                 _actionStatus.value = Pair(false, e.localizedMessage ?: "Terjadi kesalahan")

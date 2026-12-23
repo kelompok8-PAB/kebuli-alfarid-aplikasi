@@ -3,6 +3,7 @@ package com.kebulalfarid.management.ui.produksi
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.kebulalfarid.management.data.remote.ApiClient
 import com.kebulalfarid.management.databinding.ActivityDashboardProduksiBinding
@@ -14,7 +15,6 @@ import com.kebulalfarid.management.ui.menu.MenuActivity
 import com.kebulalfarid.management.ui.profile.ProfileActivity
 import com.kebulalfarid.management.ui.stok.MutasiStokActivity
 import com.kebulalfarid.management.utils.SessionManager
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,6 +32,12 @@ class DashboardProduksiActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         sessionManager = SessionManager(this)
+        binding.cardStokMenipis.setOnClickListener {
+            val intent = Intent(this, BahanBakuActivity::class.java).apply {
+                putExtra(BahanBakuActivity.EXTRA_FILTER_STOK_MINIMUM, true)
+            }
+            startActivity(intent)
+        }
         setupDashboard()
     }
 
@@ -41,9 +47,8 @@ class DashboardProduksiActivity : AppCompatActivity() {
     }
 
     private fun setupDashboard() {
-        // Force Staff Produksi identity on Production Dashboard header
         binding.headerUser.tvGreeting.text = "Selamat Datang,"
-        binding.headerUser.tvUserNameHeader.text = "Staff Produksi"
+        binding.headerUser.tvUserNameHeader.text = sessionManager.fetchUserName()?.takeIf { it.isNotBlank() } ?: "Staff Produksi"
         binding.headerUser.tvRoleBadge.text = "PRODUKSI"
         binding.headerUser.tvHeaderDate.text = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date())
 
@@ -59,6 +64,17 @@ class DashboardProduksiActivity : AppCompatActivity() {
                 subtitle = "Stok Masuk / Keluar",
                 iconResId = android.R.drawable.ic_menu_sort_alphabetically
             ) { startActivity(Intent(this, MutasiStokActivity::class.java)) },
+
+            MenuItemData(
+                title = "Notifikasi Stok Min",
+                subtitle = "Bahan Hampir Habis",
+                iconResId = android.R.drawable.ic_dialog_alert
+            ) {
+                val intent = Intent(this, BahanBakuActivity::class.java).apply {
+                    putExtra(BahanBakuActivity.EXTRA_FILTER_STOK_MINIMUM, true)
+                }
+                startActivity(intent)
+            },
 
             MenuItemData(
                 title = "Kelola Menu",
@@ -99,7 +115,7 @@ class DashboardProduksiActivity : AppCompatActivity() {
     }
 
     private fun loadDashboardStats() {
-        CoroutineScope(Dispatchers.IO).launch {
+        lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val api = ApiClient.instance
                 val bahanRes = api.getBahanBaku()
@@ -110,7 +126,7 @@ class DashboardProduksiActivity : AppCompatActivity() {
 
                 val totalBahan = bahanList.size
                 val totalMenu = menuList.size
-                val stokMenipis = bahanList.count { it.stok <= (it.stok_minimum ?: 5.0) }
+                val stokMenipis = bahanList.count { it.isStokMinimum }
 
                 withContext(Dispatchers.Main) {
                     binding.tvTotalBahan.text = totalBahan.toString()

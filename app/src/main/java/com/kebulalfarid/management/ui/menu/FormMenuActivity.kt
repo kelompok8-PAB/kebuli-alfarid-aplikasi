@@ -16,6 +16,8 @@ class FormMenuActivity : AppCompatActivity() {
         binding = ActivityFormMenuBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.btnBackFormMenu.setOnClickListener { finish() }
+
         menuId = intent.getLongExtra("menu_id", -1L)
         if (menuId != -1L) {
             binding.etNamaMenu.setText(intent.getStringExtra("nama_menu") ?: "")
@@ -34,7 +36,11 @@ class FormMenuActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val harga = hargaStr.toDoubleOrNull() ?: 0.0
+            val harga = hargaStr.toDoubleOrNull()
+            if (harga == null || harga < 0.0) {
+                Toast.makeText(this, "Harga harus berupa angka >= 0", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
             if (menuId == -1L) {
                 viewModel.addMenu(nama, harga, kategori)

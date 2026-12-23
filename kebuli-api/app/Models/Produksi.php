@@ -15,6 +15,11 @@ class Produksi extends Model
         'menu_id',
         'jumlah_produksi',
         'tanggal',
+        'keterangan',
+    ];
+
+    protected $casts = [
+        'jumlah_produksi' => 'integer',
     ];
 
     public function menu()

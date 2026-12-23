@@ -2,6 +2,7 @@ package com.kebulalfarid.management.ui.stok
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -16,6 +17,8 @@ class MutasiStokActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMutasiStokBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        binding.btnBackMutasi.setOnClickListener { finish() }
 
         adapter = StokAdapter(emptyList())
         binding.rvMutasiStok.layoutManager = LinearLayoutManager(this)
@@ -35,6 +38,10 @@ class MutasiStokActivity : AppCompatActivity() {
 
         viewModel.mutasiList.observe(this) { list ->
             adapter.updateData(list)
+        }
+
+        viewModel.actionStatus.observe(this) { (_, message) ->
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
         }
     }
 
