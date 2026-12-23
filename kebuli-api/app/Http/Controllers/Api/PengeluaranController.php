@@ -18,9 +18,10 @@ class PengeluaranController extends Controller
         if ($request->has('tanggal')) {
             $query->whereDate('tanggal', $request->tanggal);
         }
-        $data = $query->orderBy('created_at', 'desc')->get()->map(function ($item) {
+        $baseUrl = $request->getSchemeAndHttpHost();
+        $data = $query->orderBy('created_at', 'desc')->get()->map(function ($item) use ($baseUrl) {
             if ($item->bukti_path) {
-                $item->bukti_url = asset('storage/' . $item->bukti_path);
+                $item->bukti_url = $baseUrl . '/storage/' . $item->bukti_path;
             } else {
                 $item->bukti_url = null;
             }
@@ -62,7 +63,7 @@ class PengeluaranController extends Controller
 
         $responseObj = $pengeluaran->load('user');
         if ($pengeluaran->bukti_path) {
-            $responseObj->bukti_url = asset('storage/' . $pengeluaran->bukti_path);
+            $responseObj->bukti_url = $request->getSchemeAndHttpHost() . '/storage/' . $pengeluaran->bukti_path;
         }
 
         return response()->json([
@@ -70,6 +71,50 @@ class PengeluaranController extends Controller
             'message' => 'Pengeluaran harian berhasil disimpan',
             'data' => $responseObj
         ], 201);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $pengeluaran = Pengeluaran::find($id);
+        if (! $pengeluaran) {
+            return response()->json(['success' => false, 'message' => 'Data tidak ditemukan'], 404);
+        }
+
+        $request->validate([
+            'kategori' => 'sometimes|required|string|max:255',
+            'keterangan' => 'sometimes|required|string',
+            'jumlah' => 'sometimes|required|numeric',
+            'tanggal' => 'sometimes|required|date',
+            'bukti' => 'nullable|image|mimes:jpeg,png,jpg,pdf|max:2048',
+        ]);
+
+        if ($request->hasFile('bukti')) {
+            if ($pengeluaran->bukti_path) {
+                Storage::disk('public')->delete($pengeluaran->bukti_path);
+            }
+            $file = $request->file('bukti');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $path = $file->storeAs('bukti_struk', $filename, 'public');
+            $pengeluaran->bukti_path = $path;
+        }
+
+        $pengeluaran->update($request->only(['kategori', 'keterangan', 'jumlah', 'tanggal']));
+        if ($request->hasFile('bukti')) {
+            $pengeluaran->save();
+        }
+
+        $responseObj = $pengeluaran->load('user');
+        if ($pengeluaran->bukti_path) {
+            $responseObj->bukti_url = $request->getSchemeAndHttpHost() . '/storage/' . $pengeluaran->bukti_path;
+        } else {
+            $responseObj->bukti_url = null;
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengeluaran harian berhasil diubah',
+            'data' => $responseObj
+        ]);
     }
 
     public function destroy($id)
